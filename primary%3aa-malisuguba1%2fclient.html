@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUGU TELIMANI - Espace Client</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-red">
+    <!-- Page d'authentification -->
+    <div id="page-auth" class="section-active">
+        <div class="auth-page">
+            <div class="auth-container">
+                <div class="auth-header">
+                    <div class="logo">🌶️</div>
+                    <h1>SUGU TELIMANI</h1>
+                    <p>Connectez-vous à votre compte</p>
+                </div>
+
+                <div class="auth-tabs">
+                    <button class="tab-btn active" onclick="afficherTab('connexion')">Connexion</button>
+                    <button class="tab-btn" onclick="afficherTab('inscription')">Inscription</button>
+                </div>
+
+                <!-- Tab Connexion -->
+                <div id="tab-connexion" class="tab-content active">
+                    <form class="auth-form" onsubmit="connexionClient(event)">
+                        <div class="form-group">
+                            <label for="login-identifiant">Email ou Téléphone</label>
+                            <input type="text" id="login-identifiant" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-password">Mot de passe</label>
+                            <input type="password" id="login-password" required>
+                        </div>
+
+                        <button type="submit" class="btn-submit">Se connecter</button>
+                    </form>
+                </div>
+
+                <!-- Tab Inscription -->
+                <div id="tab-inscription" class="tab-content">
+                    <div class="auth-info">
+                        <p>Créez votre compte client pour passer des commandes</p>
+                        <a href="auth.html" class="btn-submit">Créer un compte</a>
+                    </div>
+                </div>
+
+                <div class="auth-footer">
+                    <p><a href="#" onclick="motDePasseOublie()">Mot de passe oublié ?</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page principale client -->
+    <div id="page-principale" class="section-cache">
+        <header>
+            <div class="container">
+                <div class="header-top">
+                    <div class="header-brand">
+                        <div class="logo">🌶️</div>
+                        <div>
+                            <h1>SUGU TELIMANI</h1>
+                            <p>Espace Client - <span id="header-prenom"></span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-container">
+                        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                        <div id="dropdownMenu" class="dropdown-menu">
+                            <div class="menu-section">
+                                <h3>Mon Compte</h3>
+                                <a href="#" onclick="afficherSection('accueil')">🏠 Accueil</a>
+                                <a href="#" onclick="afficherSection('profil')">👤 Mon Profil</a>
+                                <a href="#" onclick="afficherSection('commandes')">📦 Mes Commandes</a>
+                            </div>
+                            <div class="menu-section">
+                                <h3>Paramètres</h3>
+                                <a href="#" onclick="afficherSection('parametres')">⚙️ Paramètres</a>
+                                <a href="#" onclick="afficherSection('service')">🛟 Service Client</a>
+                            </div>
+                            <div class="menu-section">
+                                <a href="#" onclick="deconnexionClient()" class="logout-btn">🚪 Déconnexion</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- Section Accueil -->
+            <div id="section-accueil" class="section-active">
+                <div class="welcome-card">
+                    <h2>Bon retour, <span id="welcome-prenom"></span> !</h2>
+                    <p>Que souhaitez-vous commander aujourd'hui ?</p>
+                </div>
+
+                <div class="stats-client">
+                    <div class="stat-client">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-number" id="total-commandes-client">0</div>
+                        <div class="stat-label">Commandes totales</div>
+                    </div>
+                    <div class="stat-client">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-number" id="commandes-attente-client">0</div>
+                        <div class="stat-label">En attente</div>
+                    </div>
+                    <div class="stat-client">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-number" id="commandes-livrees-client">0</div>
+                        <div class="stat-label">Livrées</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>📝 Nouvelle Commande</h2>
+                    
+                    <div class="commande-info">
+                        <h3>Informations de livraison</h3>
+                        <div class="info-commande">
+                            <strong id="commande-nom-complet"></strong><br>
+                            📞 <span id="commande-telephone"></span><br>
+                            📍 <span id="commande-adresse"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="commande">Décrivez votre commande *</label>
+                        <textarea id="commande" rows="4" placeholder="Ex: 1kg de piments frais, 500g d'ail, 1kg d'oignons..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes-commande">Notes supplémentaires (optionnel)</label>
+                        <textarea id="notes-commande" rows="2" placeholder="Instructions spéciales, préférences..."></textarea>
+                    </div>
+
+                    <button onclick="passerCommande()" class="btn-submit">📦 Passer la commande</button>
+                </div>
+            </div>
+
+            <!-- Section Profil -->
+            <div id="section-profil" class="section-cache">
+                <div class="form-section">
+                    <h2>👤 Mon Profil</h2>
+                    <div class="profil-info">
+                        <div class="info-item">
+                            <label>Nom complet:</label>
+                            <span id="profil-prenom"></span> <span id="profil-nom"></span>
+                        </div>
+                        <div class="info-item">
+                            <label>Email:</label>
+                            <span id="profil-email"></span>
+                        </div>
+                        <div class="info-item">
+                            <label>NINA:</label>
+                            <span id="profil-nina"></span>
+                        </div>
+                        <div class="info-item">
+                            <label>Téléphone principal:</label>
+                            <span id="profil-telephone1"></span>
+                        </div>
+                        <div class="info-item">
+                            <label>Téléphone secondaire:</label>
+                            <span id="profil-telephone2"></span>
+                        </div>
+                        <div class="info-item">
+                            <label>Région:</label>
+                            <span id="profil-region"></span>
+                        </div>
+                        <div class="info-item">
+                            <label>Quartier:</label>
+                            <span id="profil-quartier"></span>
+                        </div>
+                        <div class="info-item">
+                            <label>Adresse:</label>
+                            <span id="profil-adresse"></span>
+                        </div>
+                        <div class="info-item">
+                            <label>Date d'inscription:</label>
+                            <span id="profil-date-inscription"></span>
+                        </div>
+                    </div>
+
+                    <div class="profil-actions">
+                        <button onclick="afficherSection('modifier-profil')" class="btn-action">✏️ Modifier le profil</button>
+                        <button onclick="afficherSection('changer-password')" class="btn-action">🔐 Changer le mot de passe</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Modifier Profil -->
+            <div id="section-modifier-profil" class="section-cache">
+                <div class="form-section">
+                    <h2>✏️ Modifier mon Profil</h2>
+                    <form onsubmit="sauvegarderProfil(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="edit-prenom">Prénom *</label>
+                                <input type="text" id="edit-prenom" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-nom">Nom *</label>
+                                <input type="text" id="edit-nom" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-telephone1">Téléphone principal *</label>
+                            <input type="tel" id="edit-telephone1" pattern="[0-9]{8}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-telephone2">Téléphone secondaire</label>
+                            <input type="tel" id="edit-telephone2" pattern="[0-9]{8}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-region">Région *</label>
+                            <select id="edit-region" required>
+                                <option value="">Sélectionnez votre région</option>
+                                <option value="Bamako">Bamako</option>
+                                <option value="Kayes">Kayes</option>
+                                <option value="Koulikoro">Koulikoro</option>
+                                <option value="Sikasso">Sikasso</option>
+                                <option value="Ségou">Ségou</option>
+                                <option value="Mopti">Mopti</option>
+                                <option value="Tombouctou">Tombouctou</option>
+                                <option value="Gao">Gao</option>
+                                <option value="Kidal">Kidal</option>
+                                <option value="Ménaka">Ménaka</option>
+                                <option value="Taoudénit">Taoudénit</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-quartier">Quartier *</label>
+                            <input type="text" id="edit-quartier" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-adresse">Adresse complète *</label>
+                            <textarea id="edit-adresse" rows="3" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-submit">💾 Sauvegarder les modifications</button>
+                        <button type="button" onclick="afficherSection('profil')" class="btn-action secondaire">❌ Annuler</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Section Changer Mot de Passe -->
+            <div id="section-changer-password" class="section-cache">
+                <div class="form-section">
+                    <h2>🔐 Changer le mot de passe</h2>
+                    <form onsubmit="changerMotDePasse(event)">
+                        <div class="form-group">
+                            <label for="current-password">Mot de passe actuel *</label>
+                            <input type="password" id="current-password" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="new-password">Nouveau mot de passe *</label>
+                            <input type="password" id="new-password" 
+                                   pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$" required>
+                            <small>8 caractères min. avec majuscule, minuscule, chiffre et caractère spécial</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirm-new-password">Confirmer le nouveau mot de passe *</label>
+                            <input type="password" id="confirm-new-password" required>
+                        </div>
+
+                        <button type="submit" class="btn-submit">🔐 Changer le mot de passe</button>
+                        <button type="button" onclick="afficherSection('profil')" class="btn-action secondaire">❌ Annuler</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Section Commandes -->
+            <div id="section-commandes" class="section-cache">
+                <div class="form-section">
+                    <h2>📦 Mes Commandes</h2>
+                    
+                    <div class="section-actions">
+                        <select id="filtre-statut-client" onchange="filtrerCommandesClient()">
+                            <option value="toutes">Toutes les commandes</option>
+                            <option value="en_attente">En attente</option>
+                            <option value="confirmee">Confirmées</option>
+                            <option value="livree">Livrées</option>
+                            <option value="rejetee">Rejetées</option>
+                        </select>
+                    </div>
+
+                    <div id="liste-commandes" class="commandes-list">
+                        <!-- Les commandes seront affichées ici -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Paramètres -->
+            <div id="section-parametres" class="section-cache">
+                <div class="form-section">
+                    <h2>⚙️ Paramètres</h2>
+                    
+                    <div class="parametres-grid">
+                        <div class="parametre-item">
+                            <h3>🎨 Thème de l'application</h3>
+                            <div class="color-options">
+                                <div class="color-option active" data-color="red" onclick="changerTheme('red')">
+                                    <div class="color-preview red"></div>
+                                    <span>Rouge</span>
+                                </div>
+                                <div class="color-option" data-color="orange" onclick="changerTheme('orange')">
+                                    <div class="color-preview orange"></div>
+                                    <span>Orange</span>
+                                </div>
+                                <div class="color-option" data-color="green" onclick="changerTheme('green')">
+                                    <div class="color-preview green"></div>
+                                    <span>Vert</span>
+                                </div>
+                                <div class="color-option" data-color="blue" onclick="changerTheme('blue')">
+                                    <div class="color-preview blue"></div>
+                                    <span>Bleu</span>
+                                </div>
+                                <div class="color-option" data-color="purple" onclick="changerTheme('purple')">
+                                    <div class="color-preview purple"></div>
+                                    <span>Violet</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="parametre-item">
+                            <h3>🌐 Langue</h3>
+                            <div class="langue-options">
+                                <div class="langue-option" onclick="changerLangue('fr')">
+                                    <span>Français</span>
+                                    <div id="check-fr" class="checkmark active">✓</div>
+                                </div>
+                                <div class="langue-option" onclick="changerLangue('en')">
+                                    <span>English</span>
+                                    <div id="check-en" class="checkmark">✓</div>
+                                </div>
+                                <div class="langue-option" onclick="changerLangue('es')">
+                                    <span>Español</span>
+                                    <div id="check-es" class="checkmark">✓</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="parametre-item">
+                            <h3>🔔 Notifications</h3>
+                            <div class="notification-options">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="notif-commandes" checked onchange="sauvegarderNotifications()">
+                                    <span>Notifications de commandes</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="notif-promos" onchange="sauvegarderNotifications()">
+                                    <span>Promotions et offres</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="notif-nouvelles" checked onchange="sauvegarderNotifications()">
+                                    <span>Nouvelles et actualités</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Service Client -->
+            <div id="section-service" class="section-cache">
+                <div class="form-section">
+                    <h2>🛟 Service Client</h2>
+                    
+                    <div class="service-options">
+                        <div class="service-item" onclick="appelerService()">
+                            <div class="service-icon">📞</div>
+                            <div class="service-text">
+                                <h3>Appeler le service client</h3>
+                                <p>Parlez directement à un conseiller</p>
+                                <small>Lun - Ven: 8h - 18h | Sam: 9h - 13h</small>
+                            </div>
+                        </div>
+
+                        <div class="service-item" onclick="envoyerMessage()">
+                            <div class="service-icon">💬</div>
+                            <div class="service-text">
+                                <h3>Envoyer un message</h3>
+                                <p>Nous vous répondons sous 24h</p>
+                                <small>Par email ou WhatsApp</small>
+                            </div>
+                        </div>
+
+                        <div class="service-item" onclick="voirFAQ()">
+                            <div class="service-icon">❓</div>
+                            <div class="service-text">
+                                <h3>FAQ - Questions fréquentes</h3>
+                                <p>Trouvez des réponses rapidement</p>
+                                <small>Livraison, paiement, produits...</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Confirmation Commande -->
+    <div id="modal-confirmation" class="modal cache">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✅ Commande Confirmée !</h2>
+                <button class="btn-close" onclick="fermerModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="confirmation-content">
+                    <div class="success-icon">🎉</div>
+                    <h3>Votre commande a été enregistrée avec succès !</h3>
+                    
+                    <div class="commande-resume">
+                        <p><strong>Référence:</strong> <span id="ref-commande" class="code-suivi"></span></p>
+                        <p><strong>Date:</strong> <span id="date-commande"></span></p>
+                    </div>
+
+                    <div class="info-important">
+                        <p>📞 <strong>Prochaines étapes:</strong></p>
+                        <p>1. Vous serez contacté pour confirmation sous 1 heure</p>
+                        <p>2. Préparation de votre commande</p>
+                        <p>3. Livraison à l'adresse indiquée</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="nouvelleCommande()" class="btn-action">📦 Nouvelle commande</button>
+                <button onclick="fermerModal()" class="btn-action secondaire">Suivre ma commande</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Variables globales
+        let clientConnecte = null;
+        let commandes = [];
+
+        // Gestion des tabs
+        function afficherTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById('tab-' + tab).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Connexion client
+        function connexionClient(e) {
+            e.preventDefault();
+            
+            const identifiant = document.getElementById('login-identifiant').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            if (!identifiant || !password) {
+                afficherNotification('Veuillez saisir votre identifiant et mot de passe', 'error');
+                return;
+            }
+
+            const clients = JSON.parse(localStorage.getItem('sugu_clients') || '[]');
+            
+            const client = clients.find(client => 
+                (client.email === identifiant || client.telephone === identifiant) && 
+                client.password === password
+            );
+
+            if (client) {
+                // Vérifier si le compte est suspendu
+                if (client.suspendu) {
+                    afficherNotification('Votre compte est temporairement suspendu. Contactez le service client.', 'error');
+                    return;
+                }
+
+                clientConnecte = client;
+                localStorage.setItem('sugu_client_connecte', JSON.stringify(client));
+                chargerDonneesClient();
+                
+                document.getElementById('page-auth').classList.remove('section-active');
+                document.getElementById('page-auth').classList.add('section-cache');
+                document.getElementById('page-principale').classList.remove('section-cache');
+                document.getElementById('page-principale').classList.add('section-active');
+                
+                document.getElementById('header-prenom').textContent = client.prenom;
+                document.getElementById('welcome-prenom').textContent = client.prenom;
+                
+                afficherNotification('👋 Bon retour, ' + client.prenom + ' !', 'success');
+            } else {
+                afficherNotification('Identifiant ou mot de passe incorrect', 'error');
+            }
+        }
+
+        // Charger les données du client connecté
+        function chargerDonneesClient() {
+            if (!clientConnecte) return;
+
+            const toutesCommandes = JSON.parse(localStorage.getItem('sugu_commandes') || '[]');
+            commandes = toutesCommandes.filter(commande => commande.clientId === clientConnecte.id);
+            
+            mettreAJourStatsClient();
+            mettreAJourInfosCommande();
+            chargerProfil();
+            chargerPreferences();
+        }
+
+        // Mettre à jour les statistiques du client
+        function mettreAJourStatsClient() {
+            const totalCommandes = commandes.length;
+            const enAttente = commandes.filter(c => c.statut === 'en_attente').length;
+            const livrees = commandes.filter(c => c.statut === 'livree').length;
+
+            document.getElementById('total-commandes-client').textContent = totalCommandes;
+            document.getElementById('commandes-attente-client').textContent = enAttente;
+            document.getElementById('commandes-livrees-client').textContent = livrees;
+        }
+
+        // Mettre à jour les infos pour la commande
+        function mettreAJourInfosCommande() {
+            document.getElementById('commande-nom-complet').textContent = clientConnecte.prenom + ' ' + clientConnecte.nom;
+            document.getElementById('commande-telephone').textContent = clientConnecte.telephone;
+            document.getElementById('commande-adresse').textContent = clientConnecte.quartier + ', ' + clientConnecte.region + ' - ' + clientConnecte.adresse;
+        }
+
+        // Passer une commande
+        function passerCommande() {
+            if (!clientConnecte) {
+                afficherNotification('Veuillez vous connecter pour passer une commande', 'error');
+                return;
+            }
+
+            const contenu = document.getElementById('commande').value.trim();
+            const notes = document.getElementById('notes-commande').value.trim();
+
+            if (!contenu) {
+                afficherNotification('Veuillez décrire votre commande', 'error');
+                return;
+            }
+
+            const codeCommande = genererCodeCommande();
+
+            const nouvelleCommande = {
+                id: Date.now(),
+                code: codeCommande,
+                clientId: clientConnecte.id,
+                client: {
+                    prenom: clientConnecte.prenom,
+                    nom: clientConnecte.nom,
+                    email: clientConnecte.email,
+                    nina: clientConnecte.nina,
+                    telephone: clientConnecte.telephone,
+                    region: clientConnecte.region,
+                    quartier: clientConnecte.quartier,
+                    adresse: clientConnecte.adresse
+                },
+                contenu: contenu,
+                notes: notes || 'Aucune note particulière',
+                date: new Date().toLocaleDateString('fr-FR'),
+                dateCreation: new Date().toISOString(),
+                statut: 'en_attente',
+                montant: 0 // À calculer selon les produits
+            };
+
+            sauvegarderCommande(nouvelleCommande);
+            afficherConfirmation(nouvelleCommande);
+            reinitialiserFormulaireCommande();
+        }
+
+        // Générer un code de commande unique
+        function genererCodeCommande() {
+            const lettres = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+            const chiffres = '23456789';
+            let code = '';
+            
+            for (let i = 0; i < 3; i++) {
+                code += lettres.charAt(Math.floor(Math.random() * lettres.length));
+            }
+            
+            for (let i = 0; i < 3; i++) {
+                code += chiffres.charAt(Math.floor(Math.random() * chiffres.length));
+            }
+            
+            return code;
+        }
+
+        // Sauvegarder une commande
+        function sauvegarderCommande(commande) {
+            const toutesCommandes = JSON.parse(localStorage.getItem('sugu_commandes') || '[]');
+            toutesCommandes.push(commande);
+            localStorage.setItem('sugu_commandes', JSON.stringify(toutesCommandes));
+            
+            chargerDonneesClient();
+            afficherNotification('Commande passée avec succès!', 'success');
+        }
+
+        // Afficher confirmation de commande
+        function afficherConfirmation(commande) {
+            document.getElementById('ref-commande').textContent = commande.code;
+            document.getElementById('date-commande').textContent = commande.date;
+            document.getElementById('modal-confirmation').classList.remove('cache');
+        }
+
+        // Réinitialiser le formulaire de commande
+        function reinitialiserFormulaireCommande() {
+            document.getElementById('commande').value = '';
+            document.getElementById('notes-commande').value = '';
+        }
+
+        // Fermer modal
+        function fermerModal() {
+            document.getElementById('modal-confirmation').classList.add('cache');
+            afficherSection('commandes');
+        }
+
+        // Nouvelle commande après confirmation
+        function nouvelleCommande() {
+            fermerModal();
+            afficherSection('accueil');
+            document.getElementById('commande').focus();
+        }
+
+        // Gestion du menu hamburger
+        function toggleMenu() {
+            const menu = document.getElementById('dropdownMenu');
+            menu.classList.toggle('show');
+        }
+
+        // Fermer le menu si on clique ailleurs
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('dropdownMenu');
+            const menuBtn = document.querySelector('.menu-btn');
+            
+            if (menu && menuBtn && !menu.contains(event.target) && !menuBtn.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        });
+
+        // Afficher une section
+        function afficherSection(section) {
+            document.querySelectorAll('[id^="section-"]').forEach(sec => {
+                sec.classList.remove('section-active');
+                sec.classList.add('section-cache');
+            });
+            
+            const sectionElement = document.getElementById('section-' + section);
+            if (sectionElement) {
+                sectionElement.classList.remove('section-cache');
+                sectionElement.classList.add('section-active');
+            }
+            
+            if (section === 'profil') {
+                chargerProfil();
+            } else if (section === 'commandes') {
+                afficherCommandesClient();
+            } else if (section === 'modifier-profil') {
+                chargerFormulaireModification();
+            }
+            
+            const menu = document.getElementById('dropdownMenu');
+            if (menu) {
+                menu.classList.remove('show');
+            }
+        }
+
+        // Charger le profil
+        function chargerProfil() {
+            if (!clientConnecte) return;
+
+            document.getElementById('profil-prenom').textContent = clientConnecte.prenom;
+            document.getElementById('profil-nom').textContent = clientConnecte.nom;
+            document.getElementById('profil-email').textContent = clientConnecte.email;
+            document.getElementById('profil-nina').textContent = clientConnecte.nina;
+            document.getElementById('profil-telephone1').textContent = clientConnecte.telephone;
+            document.getElementById('profil-telephone2').textContent = clientConnecte.telephone2 || 'Non renseigné';
+            document.getElementById('profil-region').textContent = clientConnecte.region;
+            document.getElementById('profil-quartier').textContent = clientConnecte.quartier;
+            document.getElementById('profil-adresse').textContent = clientConnecte.adresse;
+            document.getElementById('profil-date-inscription').textContent = new Date(clientConnecte.dateInscription).toLocaleDateString('fr-FR');
+        }
+
+        // Afficher les commandes du client
+        function afficherCommandesClient() {
+            const container = document.getElementById('liste-commandes');
+            
+            if (!container) return;
+            
+            if (commandes.length === 0) {
+                container.innerHTML = '<p class="message-vide">Aucune commande passée pour le moment</p>';
+                return;
+            }
+
+            const commandesTriees = [...commandes].sort((a, b) => 
+                new Date(b.dateCreation) - new Date(a.dateCreation)
+            );
+
+            container.innerHTML = commandesTriees.map(commande => `
+                <div class="commande-item ${commande.statut}">
+                    <div class="commande-header">
+                        <div class="commande-ref">Commande #${commande.code}</div>
+                        <div class="commande-date">📅 ${commande.date}</div>
+                        <span class="commande-statut statut-${commande.statut}">
+                            ${getStatutText(commande.statut)}
+                        </span>
+                    </div>
+                    <div class="commande-contenu">
+                        <strong>📦 Commande:</strong><br>${commande.contenu}
+                    </div>
+                    ${commande.notes !== 'Aucune note particulière' ? `
+                        <div class="commande-notes">
+                            <strong>📝 Notes:</strong> ${commande.notes}
+                        </div>
+                    ` : ''}
+                    <div class="commande-info-supp">
+                        <small>Référence: ${commande.code} | Passée le ${new Date(commande.dateCreation).toLocaleString('fr-FR')}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filtrer les commandes du client
+        function filtrerCommandesClient() {
+            const statut = document.getElementById('filtre-statut-client').value;
+            
+            let commandesFiltrees = commandes;
+            
+            if (statut !== 'toutes') {
+                commandesFiltrees = commandes.filter(c => c.statut === statut);
+            }
+            
+            afficherCommandesFiltrees(commandesFiltrees);
+        }
+
+        function afficherCommandesFiltrees(commandesFiltrees) {
+            const container = document.getElementById('liste-commandes');
+            
+            if (!container) return;
+            
+            if (commandesFiltrees.length === 0) {
+                container.innerHTML = '<p class="message-vide">Aucune commande correspondante</p>';
+                return;
+            }
+
+            container.innerHTML = commandesFiltrees.map(commande => `
+                <div class="commande-item ${commande.statut}">
+                    <div class="commande-header">
+                        <div class="commande-ref">Commande #${commande.code}</div>
+                        <div class="commande-date">📅 ${commande.date}</div>
+                        <span class="commande-statut statut-${commande.statut}">
+                            ${getStatutText(commande.statut)}
+                        </span>
+                    </div>
+                    <div class="commande-contenu">${commande.contenu}</div>
+                </div>
+            `).join('');
+        }
+
+        // Obtenir le texte du statut
+        function getStatutText(statut) {
+            const statuts = {
+                'en_attente': '⏳ En attente',
+                'confirmee': '✅ Confirmée', 
+                'livree': '🚚 Livrée',
+                'rejetee': '❌ Rejetée'
+            };
+            return statuts[statut] || statut;
+        }
+
+        // Déconnexion
+        function deconnexionClient() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                clientConnecte = null;
+                localStorage.removeItem('sugu_client_connecte');
+                
+                document.getElementById('page-principale').classList.remove('section-active');
+                document.getElementById('page-principale').classList.add('section-cache');
+                document.getElementById('page-auth').classList.remove('section-cache');
+                document.getElementById('page-auth').classList.add('section-active');
+                
+                document.getElementById('login-identifiant').value = '';
+                document.getElementById('login-password').value = '';
+                
+                afficherNotification('👋 À bientôt !', 'info');
+            }
+        }
+
+        // Service client
+        function appelerService() {
+            if (confirm('Appeler le service client ?')) {
+                alert('📞 Appel du service client...\nNuméro: +223 XX XX XX XX');
+            }
+        }
+
+        function envoyerMessage() {
+            const message = prompt('Votre message au service client:');
+            if (message) {
+                alert('💬 Message envoyé ! Nous vous répondrons sous 24h.');
+            }
+        }
+
+        function voirFAQ() {
+            alert('❓ FAQ - Questions Fréquentes\n\n• Livraison: 24-48h\n• Paiement: À la livraison\n• Zone: Toute la ville\n• Contact: +223 XX XX XX XX');
+        }
+
+        // Gestion des thèmes
+        function changerTheme(theme) {
+            document.body.className = 'theme-' + theme;
+            
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            document.querySelector(`.color-option[data-color="${theme}"]`).classList.add('active');
+            
+            if (clientConnecte) {
+                clientConnecte.preferences.theme = theme;
+                sauvegarderPreferences();
+            }
+            localStorage.setItem('sugu_theme', theme);
+            
+            afficherNotification('🎨 Thème changé !', 'success');
+        }
+
+        // Gestion des langues
+        function changerLangue(langue) {
+            document.querySelectorAll('.checkmark').forEach(check => {
+                check.classList.remove('active');
+            });
+            document.getElementById('check-' + langue).classList.add('active');
+            
+            if (clientConnecte) {
+                clientConnecte.preferences.langue = langue;
+                sauvegarderPreferences();
+            }
+            localStorage.setItem('sugu_langue', langue);
+            
+            afficherNotification('🌐 Langue changée: ' + (langue === 'fr' ? 'Français' : langue === 'en' ? 'English' : 'Español'), 'success');
+        }
+
+        // Charger les préférences
+        function chargerPreferences() {
+            if (!clientConnecte) return;
+            
+            const theme = clientConnecte.preferences.theme || 'red';
+            document.body.className = 'theme-' + theme;
+            
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            const activeColorOption = document.querySelector(`.color-option[data-color="${theme}"]`);
+            if (activeColorOption) {
+                activeColorOption.classList.add('active');
+            }
+            
+            const langue = clientConnecte.preferences.langue || 'fr';
+            document.querySelectorAll('.checkmark').forEach(check => {
+                check.classList.remove('active');
+            });
+            const checkElement = document.getElementById('check-' + langue);
+            if (checkElement) {
+                checkElement.classList.add('active');
+            }
+            
+            const notifs = clientConnecte.preferences.notifications;
+            document.getElementById('notif-commandes').checked = notifs.commandes;
+            document.getElementById('notif-promos').checked = notifs.promos;
+            document.getElementById('notif-nouvelles').checked = notifs.nouvelles;
+        }
+
+        // Sauvegarder les préférences
+        function sauvegarderPreferences() {
+            if (!clientConnecte) return;
+            
+            const clients = JSON.parse(localStorage.getItem('sugu_clients') || '[]');
+            const index = clients.findIndex(c => c.id === clientConnecte.id);
+            
+            if (index !== -1) {
+                clients[index] = clientConnecte;
+                localStorage.setItem('sugu_clients', JSON.stringify(clients));
+                localStorage.setItem('sugu_client_connecte', JSON.stringify(clientConnecte));
+            }
+        }
+
+        // Sauvegarder les notifications
+        function sauvegarderNotifications() {
+            if (!clientConnecte) return;
+            
+            clientConnecte.preferences.notifications = {
+                commandes: document.getElementById('notif-commandes').checked,
+                promos: document.getElementById('notif-promos').checked,
+                nouvelles: document.getElementById('notif-nouvelles').checked
+            };
+            
+            sauvegarderPreferences();
+            afficherNotification('🔔 Paramètres de notifications sauvegardés', 'success');
+        }
+
+        // Charger le formulaire de modification
+        function chargerFormulaireModification() {
+            if (!clientConnecte) return;
+
+            document.getElementById('edit-prenom').value = clientConnecte.prenom;
+            document.getElementById('edit-nom').value = clientConnecte.nom;
+            document.getElementById('edit-telephone1').value = clientConnecte.telephone;
+            document.getElementById('edit-telephone2').value = clientConnecte.telephone2 || '';
+            document.getElementById('edit-region').value = clientConnecte.region;
+            document.getElementById('edit-quartier').value = clientConnecte.quartier;
+            document.getElementById('edit-adresse').value = clientConnecte.adresse;
+        }
+
+        // Modifier le profil
+        function sauvegarderProfil(e) {
+            e.preventDefault();
+            
+            if (!clientConnecte) return;
+
+            const prenom = document.getElementById('edit-prenom').value.trim();
+            const nom = document.getElementById('edit-nom').value.trim();
+            const telephone1 = document.getElementById('edit-telephone1').value.trim();
+            const telephone2 = document.getElementById('edit-telephone2').value.trim();
+            const region = document.getElementById('edit-region').value;
+            const quartier = document.getElementById('edit-quartier').value.trim();
+            const adresse = document.getElementById('edit-adresse').value.trim();
+
+            if (!prenom || !nom || !telephone1 || !region || !quartier || !adresse) {
+                afficherNotification('Veuillez remplir tous les champs obligatoires', 'error');
+                return;
+            }
+
+            // Validation téléphone
+            const regexPhone = /^[0-9]{8}$/;
+            if (!regexPhone.test(telephone1)) {
+                afficherNotification('Le numéro de téléphone principal doit contenir 8 chiffres', 'error');
+                return;
+            }
+
+            if (telephone2 && !regexPhone.test(telephone2)) {
+                afficherNotification('Le numéro de téléphone secondaire doit contenir 8 chiffres', 'error');
+                return;
+            }
+
+            clientConnecte.prenom = prenom;
+            clientConnecte.nom = nom;
+            clientConnecte.telephone = telephone1;
+            clientConnecte.telephone2 = telephone2;
+            clientConnecte.region = region;
+            clientConnecte.quartier = quartier;
+            clientConnecte.adresse = adresse;
+
+            sauvegarderPreferences();
+            mettreAJourInfosCommande();
+            
+            afficherNotification('✅ Profil mis à jour avec succès', 'success');
+            afficherSection('profil');
+        }
+
+        // Changer le mot de passe
+        function changerMotDePasse(e) {
+            e.preventDefault();
+            
+            if (!clientConnecte) return;
+
+            const current = document.getElementById('current-password').value;
+            const newPass = document.getElementById('new-password').value;
+            const confirm = document.getElementById('confirm-new-password').value;
+
+            if (!current || !newPass || !confirm) {
+                afficherNotification('Veuillez remplir tous les champs', 'error');
+                return;
+            }
+
+            if (current !== clientConnecte.password) {
+                afficherNotification('Mot de passe actuel incorrect', 'error');
+                return;
+            }
+
+            // Validation nouveau mot de passe
+            const regexPassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+            if (!regexPassword.test(newPass)) {
+                afficherNotification('Le nouveau mot de passe ne respecte pas les exigences de sécurité', 'error');
+                return;
+            }
+
+            if (newPass !== confirm) {
+                afficherNotification('Les nouveaux mots de passe ne correspondent pas', 'error');
+                return;
+            }
+
+            clientConnecte.password = newPass;
+            sauvegarderPreferences();
+            
+            document.getElementById('current-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-new-password').value = '';
+            
+            afficherNotification('✅ Mot de passe changé avec succès', 'success');
+        }
+
+        // Mot de passe oublié
+        function motDePasseOublie() {
+            const email = prompt('Entrez votre adresse email:');
+            if (email) {
+                // Simulation d'envoi d'email
+                alert('📧 Un email de réinitialisation a été envoyé à ' + email);
+            }
+        }
+
+        // Vérifier la connexion au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            const clientSauvegarde = localStorage.getItem('sugu_client_connecte');
+            if (clientSauvegarde) {
+                try {
+                    clientConnecte = JSON.parse(clientSauvegarde);
+                    document.getElementById('page-auth').classList.add('section-cache');
+                    document.getElementById('page-principale').classList.remove('section-cache');
+                    document.getElementById('page-principale').classList.add('section-active');
+                    document.getElementById('header-prenom').textContent = clientConnecte.prenom;
+                    document.getElementById('welcome-prenom').textContent = clientConnecte.prenom;
+                    chargerDonneesClient();
+                } catch (e) {
+                    console.error('Erreur de parsing des données client:', e);
+                    localStorage.removeItem('sugu_client_connecte');
+                }
+            }
+            
+            const themeSauvegarde = localStorage.getItem('sugu_theme') || 'red';
+            document.body.className = 'theme-' + themeSauvegarde;
+            
+            const langueSauvegarde = localStorage.getItem('sugu_langue') || 'fr';
+            document.querySelectorAll('.checkmark').forEach(check => {
+                check.classList.remove('active');
+            });
+            const checkElement = document.getElementById('check-' + langueSauvegarde);
+            if (checkElement) {
+                checkElement.classList.add('active');
+            }
+            
+            const loginIdentifiant = document.getElementById('login-identifiant');
+            if (loginIdentifiant) {
+                loginIdentifiant.focus();
+            }
+        });
+    </script>
+</body>
+</html>

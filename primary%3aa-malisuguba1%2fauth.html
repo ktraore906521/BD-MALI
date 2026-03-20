@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUGU TELIMANI - Inscription Client</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-red">
+    <div class="auth-page">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="logo">🌶️</div>
+                <h1>SUGU TELIMANI</h1>
+                <p>Créez votre compte client</p>
+            </div>
+
+            <form id="form-inscription" class="auth-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nom">Nom *</label>
+                        <input type="text" id="nom" name="nom" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prenom">Prénom *</label>
+                        <input type="text" id="prenom" name="prenom" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Adresse Email *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="telephone">Numéro de Téléphone *</label>
+                    <input type="tel" id="telephone" name="telephone" pattern="[0-9]{8}" required>
+                    <small>Format: 8 chiffres (ex: 76123456)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="nina">Numéro NINA *</label>
+                    <input type="text" id="nina" name="nina" pattern="[A-Z0-9]{12}" 
+                           title="Le numéro NINA doit contenir 12 caractères alphanumériques" required>
+                    <small>Format: 12 caractères alphanumériques</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe *</label>
+                    <input type="password" id="password" name="password" 
+                           pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+                           title="8 caractères minimum avec majuscule, minuscule, chiffre et caractère spécial" required>
+                    <small>8 caractères min. avec majuscule, minuscule, chiffre et caractère spécial</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">Confirmer le mot de passe *</label>
+                    <input type="password" id="confirm-password" name="confirm-password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="region">Région *</label>
+                    <select id="region" name="region" required>
+                        <option value="">Sélectionnez votre région</option>
+                        <option value="Bamako">Bamako</option>
+                        <option value="Kayes">Kayes</option>
+                        <option value="Koulikoro">Koulikoro</option>
+                        <option value="Sikasso">Sikasso</option>
+                        <option value="Ségou">Ségou</option>
+                        <option value="Mopti">Mopti</option>
+                        <option value="Tombouctou">Tombouctou</option>
+                        <option value="Gao">Gao</option>
+                        <option value="Kidal">Kidal</option>
+                        <option value="Ménaka">Ménaka</option>
+                        <option value="Taoudénit">Taoudénit</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quartier">Quartier *</label>
+                    <input type="text" id="quartier" name="quartier" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="adresse">Adresse complète *</label>
+                    <textarea id="adresse" name="adresse" rows="3" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">Créer mon compte</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Déjà inscrit? <a href="client.html">Se connecter</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        class InscriptionClient {
+            constructor() {
+                this.form = document.getElementById('form-inscription');
+                this.init();
+            }
+
+            init() {
+                this.form.addEventListener('submit', (e) => this.inscrireClient(e));
+                
+                // Validation en temps réel
+                document.getElementById('password').addEventListener('input', () => this.verifierMotDePasse());
+                document.getElementById('confirm-password').addEventListener('input', () => this.verifierConfirmationMotDePasse());
+                document.getElementById('nina').addEventListener('input', () => this.verifierNINA());
+            }
+
+            verifierMotDePasse() {
+                const password = document.getElementById('password').value;
+                const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+                
+                if (password && !regex.test(password)) {
+                    this.afficherErreur('password', 'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial');
+                } else {
+                    this.cacherErreur('password');
+                }
+            }
+
+            verifierConfirmationMotDePasse() {
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                
+                if (confirmPassword && password !== confirmPassword) {
+                    this.afficherErreur('confirm-password', 'Les mots de passe ne correspondent pas');
+                } else {
+                    this.cacherErreur('confirm-password');
+                }
+            }
+
+            verifierNINA() {
+                const nina = document.getElementById('nina').value;
+                const regexNina = /^[A-Z0-9]{12}$/;
+                
+                if (nina && !regexNina.test(nina)) {
+                    this.afficherErreur('nina', 'Le numéro NINA doit contenir exactement 12 caractères alphanumériques');
+                } else {
+                    this.cacherErreur('nina');
+                }
+            }
+
+            async inscrireClient(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(this.form);
+                const donnees = Object.fromEntries(formData);
+                
+                // Validation côté client
+                if (!this.validerDonnees(donnees)) {
+                    return;
+                }
+
+                try {
+                    // Vérifier si le client existe déjà
+                    if (this.clientExiste(donnees.email, donnees.nina, donnees.telephone)) {
+                        this.afficherNotification('Un compte avec cet email, NINA ou téléphone existe déjà', 'error');
+                        return;
+                    }
+
+                    // Créer le compte client
+                    const clientId = this.creerCompteClient(donnees);
+                    
+                    this.afficherNotification('Compte créé avec succès! Redirection...', 'success');
+                    
+                    // Rediriger vers la page client après 2 secondes
+                    setTimeout(() => {
+                        window.location.href = 'client.html';
+                    }, 2000);
+
+                } catch (error) {
+                    this.afficherNotification('Erreur lors de la création du compte', 'error');
+                    console.error('Erreur inscription:', error);
+                }
+            }
+
+            validerDonnees(donnees) {
+                // Validation NINA (12 caractères alphanumériques)
+                const regexNina = /^[A-Z0-9]{12}$/;
+                if (!regexNina.test(donnees.nina)) {
+                    this.afficherNotification('Le numéro NINA doit contenir exactement 12 caractères alphanumériques', 'error');
+                    return false;
+                }
+
+                // Validation mot de passe
+                const regexPassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+                if (!regexPassword.test(donnees.password)) {
+                    this.afficherNotification('Le mot de passe ne respecte pas les exigences de sécurité', 'error');
+                    return false;
+                }
+
+                if (donnees.password !== donnees.confirmPassword) {
+                    this.afficherNotification('Les mots de passe ne correspondent pas', 'error');
+                    return false;
+                }
+
+                // Validation téléphone
+                const regexPhone = /^[0-9]{8}$/;
+                if (!regexPhone.test(donnees.telephone)) {
+                    this.afficherNotification('Le numéro de téléphone doit contenir 8 chiffres', 'error');
+                    return false;
+                }
+
+                return true;
+            }
+
+            clientExiste(email, nina, telephone) {
+                const clients = JSON.parse(localStorage.getItem('sugu_clients') || '[]');
+                return clients.some(client => 
+                    client.email === email || 
+                    client.nina === nina || 
+                    client.telephone === telephone
+                );
+            }
+
+            creerCompteClient(donnees) {
+                const clients = JSON.parse(localStorage.getItem('sugu_clients') || '[]');
+                
+                const nouveauClient = {
+                    id: Date.now(),
+                    nom: donnees.nom,
+                    prenom: donnees.prenom,
+                    email: donnees.email,
+                    telephone: donnees.telephone,
+                    nina: donnees.nina.toUpperCase(),
+                    password: donnees.password,
+                    region: donnees.region,
+                    quartier: donnees.quartier,
+                    adresse: donnees.adresse,
+                    dateInscription: new Date().toISOString(),
+                    statut: 'actif',
+                    verifie: false,
+                    suspendu: false,
+                    suspect: false,
+                    preferences: {
+                        theme: 'red',
+                        langue: 'fr',
+                        notifications: {
+                            commandes: true,
+                            promos: false,
+                            nouvelles: true
+                        }
+                    }
+                };
+
+                clients.push(nouveauClient);
+                localStorage.setItem('sugu_clients', JSON.stringify(clients));
+                
+                return nouveauClient.id;
+            }
+
+            afficherErreur(champ, message) {
+                this.cacherErreur(champ);
+                const input = document.getElementById(champ);
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message';
+                errorDiv.textContent = message;
+                input.parentNode.appendChild(errorDiv);
+                input.classList.add('error');
+            }
+
+            cacherErreur(champ) {
+                const input = document.getElementById(champ);
+                const errorDiv = input.parentNode.querySelector('.error-message');
+                if (errorDiv) {
+                    errorDiv.remove();
+                }
+                input.classList.remove('error');
+            }
+
+            afficherNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.textContent = message;
+                
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 15px 20px;
+                    border-radius: 8px;
+                    color: white;
+                    z-index: 10000;
+                    font-weight: 500;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    animation: slideInRight 0.3s ease;
+                `;
+
+                const colors = {
+                    success: '#27ae60',
+                    error: '#e74c3c',
+                    info: '#3498db'
+                };
+
+                notification.style.background = colors[type] || colors.info;
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            new InscriptionClient();
+        });
+    </script>
+</body>
+</html>

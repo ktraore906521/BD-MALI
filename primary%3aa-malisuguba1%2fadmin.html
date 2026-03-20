@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUGU TELIMANI - Administration</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-red">
+    <!-- Page de connexion admin -->
+    <div id="page-login" class="section-active">
+        <div class="auth-page">
+            <div class="auth-container">
+                <div class="auth-header">
+                    <div class="logo">🌶️</div>
+                    <h1>SUGU TELIMANI</h1>
+                    <p>Espace Administrateur</p>
+                </div>
+
+                <form class="auth-form" onsubmit="connexionAdmin(event)">
+                    <div class="form-group">
+                        <label for="admin-login">Identifiant administrateur</label>
+                        <input type="text" id="admin-login" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="admin-password">Mot de passe</label>
+                        <input type="password" id="admin-password" required>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Se connecter</button>
+                </form>
+
+                <div class="auth-info">
+                    <p><strong>Accès réservé au personnel autorisé</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page principale admin -->
+    <div id="page-admin" class="section-cache">
+        <header>
+            <div class="container">
+                <div class="header-top">
+                    <div class="header-brand">
+                        <div class="logo">🌶️</div>
+                        <div>
+                            <h1>SUGU TELIMANI - ADMIN</h1>
+                            <p>Panel d'administration</p>
+                            <div class="real-time-indicator">
+                                <div class="pulse"></div>
+                                <span>Surveillance en temps réel active</span>
+                                <div id="new-orders-count" class="notification-badge cache">
+                                    <span id="new-orders-number">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-container">
+                        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                        <div id="dropdownMenu" class="dropdown-menu">
+                            <div class="menu-section">
+                                <h3>Navigation</h3>
+                                <a href="#" onclick="afficherSection('tableau-bord')">📊 Tableau de bord</a>
+                                <a href="#" onclick="afficherSection('commandes')">📦 Commandes</a>
+                                <a href="#" onclick="afficherSection('clients')">👥 Clients</a>
+                                <a href="#" onclick="afficherSection('analytics')">📈 Analytics</a>
+                                <a href="#" onclick="afficherSection('parametres')">⚙️ Paramètres</a>
+                            </div>
+                            <div class="menu-section">
+                                <a href="#" onclick="deconnexionAdmin()" class="logout-btn">🚪 Déconnexion</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- Section Tableau de bord -->
+            <div id="section-tableau-bord" class="section-active">
+                <div class="welcome-card">
+                    <h2>Tableau de Bord Administratif</h2>
+                    <p>Surveillance en temps réel des commandes et clients</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card total">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-number" id="total-clients">0</div>
+                        <div class="stat-label">Clients total</div>
+                    </div>
+                    <div class="stat-card total">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-number" id="total-commandes">0</div>
+                        <div class="stat-label">Commandes totales</div>
+                    </div>
+                    <div class="stat-card attente">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-number" id="commandes-attente">0</div>
+                        <div class="stat-label">En attente</div>
+                    </div>
+                    <div class="stat-card confirmee">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-number" id="commandes-confirmees">0</div>
+                        <div class="stat-label">Confirmées</div>
+                    </div>
+                    <div class="stat-card livree">
+                        <div class="stat-icon">🚚</div>
+                        <div class="stat-number" id="commandes-livrees">0</div>
+                        <div class="stat-label">Livrées</div>
+                    </div>
+                    <div class="stat-card rejetee">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-number" id="commandes-rejetees">0</div>
+                        <div class="stat-label">Rejetées</div>
+                    </div>
+                </div>
+
+                <div class="actions-admin">
+                    <button onclick="actualiserDonnees()" class="btn-action">🔄 Actualiser</button>
+                    <button onclick="exporterDonnees()" class="btn-action excel">📊 Exporter Excel</button>
+                    <button onclick="exporterSauvegarde()" class="btn-action">💾 Sauvegarde</button>
+                    <button onclick="testerEmail()" class="btn-action">📧 Tester Email</button>
+                </div>
+
+                <div class="form-section">
+                    <h2>📋 Commandes Récentes</h2>
+                    <div id="commandes-recentes" class="commandes-list">
+                        <!-- Commandes récentes -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Commandes -->
+            <div id="section-commandes" class="section-cache">
+                <div class="form-section">
+                    <div class="section-header">
+                        <h2>📦 Gestion des Commandes</h2>
+                        <div class="section-actions">
+                            <select id="filtre-statut" onchange="filtrerCommandes()">
+                                <option value="toutes">Toutes les commandes</option>
+                                <option value="en_attente">En attente</option>
+                                <option value="confirmee">Confirmées</option>
+                                <option value="livree">Livrées</option>
+                                <option value="rejetee">Rejetées</option>
+                            </select>
+                            <input type="text" id="recherche-commande" placeholder="Rechercher..." onkeyup="rechercherCommande()">
+                        </div>
+                    </div>
+
+                    <div id="liste-commandes-admin" class="commandes-list">
+                        <!-- Liste des commandes -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Clients -->
+            <div id="section-clients" class="section-cache">
+                <div class="form-section">
+                    <div class="section-header">
+                        <h2>👥 Gestion des Clients</h2>
+                        <div class="section-actions">
+                            <select id="filtre-clients" onchange="filtrerClients()">
+                                <option value="tous">Tous les clients</option>
+                                <option value="actif">Actifs</option>
+                                <option value="inactif">Inactifs</option>
+                                <option value="suspendu">Suspendus</option>
+                                <option value="suspect">Suspects</option>
+                            </select>
+                            <input type="text" id="recherche-client" placeholder="Rechercher..." onkeyup="rechercherClient()">
+                        </div>
+                    </div>
+
+                    <div class="suspicion-section">
+                        <h3>🔍 Gestion des soupçons</h3>
+                        <div class="suspicion-actions">
+                            <button class="btn-action warning" onclick="afficherClientsSuspects()">👁️ Voir les comptes suspects</button>
+                            <button class="btn-action" onclick="genererRapportSuspicion()">📄 Rapport de sécurité</button>
+                        </div>
+                    </div>
+
+                    <div id="liste-clients-admin" class="clients-list">
+                        <!-- Liste des clients -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Analytics -->
+            <div id="section-analytics" class="section-cache">
+                <div class="form-section">
+                    <h2>📈 Analytics & Statistiques</h2>
+                    
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <h3>📊 Performance du mois</h3>
+                            <div class="stats-simple">
+                                <div class="stat-line">
+                                    <span>Commandes ce mois:</span>
+                                    <strong id="stats-mois-courant">0</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mois précédent:</span>
+                                    <span id="stats-mois-passe">0</span>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Évolution:</span>
+                                    <span id="stats-evolution" style="color: #27ae60;">+0%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <h3>📍 Répartition par région</h3>
+                            <div id="liste-regions" class="stats-list">
+                                <!-- Stats régions -->
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <h3>🏆 Top Clients</h3>
+                            <div id="stats-top-clients" class="stats-list">
+                                <!-- Top clients -->
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <h3>💰 Chiffre d'Affaires</h3>
+                            <div class="ca-stats">
+                                <div class="ca-item">
+                                    <span class="ca-label">Mensuel:</span>
+                                    <span class="ca-value" id="ca-mensuel">0 FCFA</span>
+                                </div>
+                                <div class="ca-item">
+                                    <span class="ca-label">Hebdomadaire:</span>
+                                    <span class="ca-value" id="ca-hebdo">0 FCFA</span>
+                                </div>
+                                <div class="ca-item">
+                                    <span class="ca-label">Aujourd'hui:</span>
+                                    <span class="ca-value" id="ca-jour">0 FCFA</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Paramètres -->
+            <div id="section-parametres" class="section-cache">
+                <div class="form-section">
+                    <h2>⚙️ Paramètres Administratifs</h2>
+                    
+                    <div class="parametres-grid">
+                        <div class="parametre-item">
+                            <h3>📊 Informations Système</h3>
+                            <div class="info-systeme">
+                                <div class="info-item">
+                                    <span>Commandes totales:</span>
+                                    <strong id="info-commandes-total">0</strong>
+                                </div>
+                                <div class="info-item">
+                                    <span>Clients enregistrés:</span>
+                                    <strong id="info-clients-total">0</strong>
+                                </div>
+                                <div class="info-item">
+                                    <span>Dernière mise à jour:</span>
+                                    <span id="info-derniere-maj">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="parametre-item">
+                            <h3>📧 Configuration Email</h3>
+                            <div class="email-settings">
+                                <input type="email" placeholder="Email admin" value="digitalbusinessconsultingdbcma@gmail.com" readonly>
+                                <small>Email de réception des notifications</small>
+                                <button onclick="testerEmail()" class="btn-action">📧 Tester l'envoi</button>
+                            </div>
+                        </div>
+
+                        <div class="parametre-item">
+                            <h3>🛡️ Maintenance</h3>
+                            <div class="maintenance-actions">
+                                <button onclick="viderDonneesTest()" class="btn-action secondaire">🧹 Nettoyer données test</button>
+                                <button onclick="reinitialiserDonnees()" class="btn-action danger">⚠️ Réinitialiser données</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Détails Commande -->
+    <div id="modal-commande" class="modal cache">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📦 Détails de la Commande <span id="modal-commande-id"></span></h2>
+                <button class="btn-close" onclick="fermerModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="contenu-commande">
+                    <!-- Contenu de la commande -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-actions">
+                    <button onclick="confirmerCommande()" class="btn-action confirmer">✅ Confirmer</button>
+                    <button onclick="livrerCommande()" class="btn-action livrer">🚚 Marquer livrée</button>
+                    <button onclick="rejeterCommande()" class="btn-action rejeter">❌ Rejeter</button>
+                    <button onclick="appelerClientModal()" class="btn-action">📞 Appeler client</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Détails Client -->
+    <div id="modal-client" class="modal cache">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👤 Détails du Client</h2>
+                <button class="btn-close" onclick="fermerModalClient()">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="contenu-client">
+                    <!-- Contenu du client -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-actions">
+                    <button onclick="activerClientModal()" class="btn-action confirmer">🟢 Activer</button>
+                    <button onclick="suspendreClientModal()" class="btn-action">🟡 Suspendre</button>
+                    <button onclick="desactiverClientModal()" class="btn-action secondaire">🔴 Désactiver</button>
+                    <button onclick="supprimerClientModal()" class="btn-action danger">🗑️ Supprimer</button>
+                    <button onclick="signalerSuspicionModal()" class="btn-action warning">🚨 Signaler</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Configuration Email
+        const CONFIG_EMAIL = {
+            service_id: 'service_wwc5uct',
+            template_id: '4z5xlap',
+            user_id: 'kwvHhg_198f3iDrNd',
+            email_admin: 'digitalbusinessconsultingdbcma@gmail.com'
+        };
+
+        // Données d'administration
+        let donneesAdmin = {
+            clients: JSON.parse(localStorage.getItem('sugu_clients') || '[]'),
+            commandes: JSON.parse(localStorage.getItem('sugu_commandes') || '[]')
+        };
+
+        // États de l'application
+        let etatAdmin = {
+            utilisateurConnecte: false,
+            commandeSelectionnee: null,
+            clientSelectionne: null,
+            nouvellesCommandes: [],
+            intervalTempsReel: null
+        };
+
+        // CONNEXION ADMIN
+        function connexionAdmin(e) {
+            e.preventDefault();
+            
+            const login = document.getElementById('admin-login').value;
+            const password = document.getElementById('admin-password').value;
+
+            if (login === 'admin' && password === 'admin123') {
+                etatAdmin.utilisateurConnecte = true;
+                localStorage.setItem('adminToken', 'connecte');
+                afficherPageAdmin();
+                afficherNotification('Connexion administrateur réussie !', 'success');
+            } else {
+                afficherNotification('Identifiants administrateur incorrects', 'error');
+            }
+        }
+
+        // DÉCONNEXION
+        function deconnexionAdmin() {
+            etatAdmin.utilisateurConnecte = false;
+            localStorage.removeItem('adminToken');
+            arreterSurveillanceTempsReel();
+            afficherPageLogin();
+            afficherNotification('Déconnexion administrateur réussie', 'info');
+        }
+
+        // AFFICHAGE DES PAGES
+        function afficherPageLogin() {
+            document.getElementById('page-login').classList.add('section-active');
+            document.getElementById('page-login').classList.remove('section-cache');
+            document.getElementById('page-admin').classList.add('section-cache');
+            document.getElementById('page-admin').classList.remove('section-active');
+        }
+
+        function afficherPageAdmin() {
+            document.getElementById('page-login').classList.add('section-cache');
+            document.getElementById('page-login').classList.remove('section-active');
+            document.getElementById('page-admin').classList.add('section-active');
+            document.getElementById('page-admin').classList.remove('section-cache');
+            
+            initialiserEmailJS();
+            demarrerSurveillanceTempsReel();
+            actualiserDonnees();
+        }
+
+        // NAVIGATION ENTRE SECTIONS
+        function afficherSection(sectionId) {
+            const sections = document.querySelectorAll('[id^="section-"]');
+            sections.forEach(section => {
+                section.classList.add('section-cache');
+                section.classList.remove('section-active');
+            });
+
+            const sectionActive = document.getElementById(`section-${sectionId}`);
+            if (sectionActive) {
+                sectionActive.classList.remove('section-cache');
+                sectionActive.classList.add('section-active');
+            }
+
+            fermerMenu();
+
+            if (sectionId === 'tableau-bord') {
+                reinitialiserNouvellesCommandes();
+            }
+
+            switch(sectionId) {
+                case 'tableau-bord':
+                    actualiserTableauBord();
+                    break;
+                case 'commandes':
+                    actualiserListeCommandes();
+                    break;
+                case 'clients':
+                    actualiserListeClients();
+                    break;
+                case 'analytics':
+                    actualiserAnalytics();
+                    break;
+                case 'parametres':
+                    actualiserParametres();
+                    break;
+            }
+        }
+
+        // MENU DÉROULANT
+        function toggleMenu() {
+            const menu = document.getElementById('dropdownMenu');
+            menu.classList.toggle('show');
+        }
+
+        function fermerMenu() {
+            const menu = document.getElementById('dropdownMenu');
+            menu.classList.remove('show');
+        }
+
+        // SURVEILLANCE TEMPS RÉEL
+        function demarrerSurveillanceTempsReel() {
+            if (etatAdmin.intervalTempsReel) {
+                clearInterval(etatAdmin.intervalTempsReel);
+            }
+            
+            etatAdmin.intervalTempsReel = setInterval(() => {
+                verifierNouvellesCommandes();
+            }, 5000);
+        }
+
+        function arreterSurveillanceTempsReel() {
+            if (etatAdmin.intervalTempsReel) {
+                clearInterval(etatAdmin.intervalTempsReel);
+                etatAdmin.intervalTempsReel = null;
+            }
+        }
+
+        function verifierNouvellesCommandes() {
+            try {
+                const commandesClients = JSON.parse(localStorage.getItem('sugu_commandes') || '[]');
+                let nouvellesCommandesTrouvees = 0;
+
+                commandesClients.forEach(commandeClient => {
+                    const commandeExiste = donneesAdmin.commandes.some(c => c.id === commandeClient.id);
+                    
+                    if (!commandeExiste) {
+                        nouvellesCommandesTrouvees++;
+                        
+                        const nouvelleCommande = {
+                            id: commandeClient.id,
+                            clientId: commandeClient.clientId,
+                            clientNom: commandeClient.client.prenom + ' ' + commandeClient.client.nom,
+                            telephone: commandeClient.client.telephone,
+                            adresse: commandeClient.client.quartier + ', ' + commandeClient.client.region,
+                            produits: [{ 
+                                nom: commandeClient.contenu, 
+                                prix: 0, 
+                                quantite: 1 
+                            }],
+                            total: 0,
+                            statut: 'en_attente',
+                            date: commandeClient.dateCreation,
+                            notes: commandeClient.notes,
+                            code: commandeClient.code,
+                            source: 'client'
+                        };
+
+                        donneesAdmin.commandes.push(nouvelleCommande);
+                        envoyerEmailNotification(nouvelleCommande);
+                        
+                        if (!etatAdmin.nouvellesCommandes.includes(commandeClient.id)) {
+                            etatAdmin.nouvellesCommandes.push(commandeClient.id);
+                        }
+                    }
+                });
+
+                if (nouvellesCommandesTrouvees > 0) {
+                    sauvegarderDonneesAdmin();
+                    actualiserAffichageCommandes();
+                    afficherNotificationNouvellesCommandes(nouvellesCommandesTrouvees);
+                    jouerSonNotification();
+                }
+            } catch (error) {
+                console.error('Erreur vérification commandes:', error);
+            }
+        }
+
+        function afficherNotificationNouvellesCommandes(nombre) {
+            const badge = document.getElementById('new-orders-count');
+            const numberSpan = document.getElementById('new-orders-number');
+            
+            if (badge && numberSpan) {
+                badge.style.display = 'flex';
+                numberSpan.textContent = nombre;
+                afficherNotification(`📦 ${nombre} nouvelle(s) commande(s) reçue(s)`, 'success');
+            }
+        }
+
+        function reinitialiserNouvellesCommandes() {
+            etatAdmin.nouvellesCommandes = [];
+            const badge = document.getElementById('new-orders-count');
+            if (badge) {
+                badge.style.display = 'none';
+            }
+        }
+
+        function jouerSonNotification() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                gainNode.gain.value = 0.1;
+                
+                oscillator.start();
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log('Audio non supporté');
+            }
+        }
+
+        // GESTION DES DONNÉES
+        function sauvegarderDonneesAdmin() {
+            localStorage.setItem('sugu_commandes_admin', JSON.stringify(donneesAdmin.commandes));
+        }
+
+        function actualiserDonnees() {
+            if (!etatAdmin.utilisateurConnecte) return;
+
+            donneesAdmin.clients = JSON.parse(localStorage.getItem('sugu_clients') || '[]');
+            donneesAdmin.commandes = JSON.parse(localStorage.getItem('sugu_commandes') || '[]');
+            
+            verifierNouvellesCommandes();
+            actualiserTableauBord();
+            actualiserListeCommandes();
+            actualiserListeClients();
+            actualiserAnalytics();
+            actualiserParametres();
+            
+            afficherNotification('Données actualisées', 'success');
+        }
+
+        function actualiserTableauBord() {
+            document.getElementById('total-clients').textContent = donneesAdmin.clients.length;
+            document.getElementById('total-commandes').textContent = donneesAdmin.commandes.length;
+            
+            const commandesAttente = donneesAdmin.commandes.filter(c => c.statut === 'en_attente').length;
+            const commandesConfirmees = donneesAdmin.commandes.filter(c => c.statut === 'confirmee').length;
+            const commandesLivrees = donneesAdmin.commandes.filter(c => c.statut === 'livree').length;
+            const commandesRejetees = donneesAdmin.commandes.filter(c => c.statut === 'rejetee').length;
+            
+            document.getElementById('commandes-attente').textContent = commandesAttente;
+            document.getElementById('commandes-confirmees').textContent = commandesConfirmees;
+            document.getElementById('commandes-livrees').textContent = commandesLivrees;
+            document.getElementById('commandes-rejetees').textContent = commandesRejetees;
+
+            const commandesRecentes = [...donneesAdmin.commandes]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+            
+            afficherCommandesRecentes(commandesRecentes);
+        }
+
+        function afficherCommandesRecentes(commandes) {
+            const container = document.getElementById('commandes-recentes');
+            
+            if (commandes.length === 0) {
+                container.innerHTML = '<p class="message-vide">Aucune commande récente</p>';
+                return;
+            }
+
+            container.innerHTML = commandes.map(commande => `
+                <div class="commande-item" onclick="afficherDetailsCommande(${commande.id})">
+                    <div class="commande-header">
+                        <span class="commande-id">#${commande.code}</span>
+                        <span class="statut-badge ${commande.statut}">${getStatutText(commande.statut)}</span>
+                    </div>
+                    <div class="commande-client">${commande.clientNom}</div>
+                    <div class="commande-info">
+                        <span>${commande.telephone}</span>
+                    </div>
+                    <div class="commande-date">${formatDate(commande.date)}</div>
+                </div>
+            `).join('');
+        }
+
+        // GESTION DES COMMANDES
+        function actualiserListeCommandes() {
+            const commandes = filtrerCommandes();
+            const container = document.getElementById('liste-commandes-admin');
+            
+            if (commandes.length === 0) {
+                container.innerHTML = '<p class="message-vide">Aucune commande trouvée</p>';
+                return;
+            }
+
+            container.innerHTML = commandes.map(commande => `
+                <div class="commande-item admin" onclick="afficherDetailsCommande(${commande.id})">
+                    <div class="commande-header">
+                        <span class="commande-id">Commande #${commande.code}</span>
+                        <span class="statut-badge ${commande.statut}">${getStatutText(commande.statut)}</span>
+                    </div>
+                    <div class="commande-client">
+                        <strong>${commande.clientNom}</strong>
+                        <span class="commande-telephone">${commande.telephone}</span>
+                    </div>
+                    <div class="commande-adresse">${commande.adresse}</div>
+                    <div class="commande-contenu">${commande.contenu}</div>
+                    ${commande.notes ? `<div class="commande-notes">📝 ${commande.notes}</div>` : ''}
+                    <div class="commande-date">${formatDate(commande.date)}</div>
+                </div>
+            `).join('');
+        }
+
+        function filtrerCommandes() {
+            const filtreStatut = document.getElementById('filtre-statut').value;
+            const recherche = document.getElementById('recherche-commande').value.toLowerCase();
+            
+            let commandesFiltrees = donneesAdmin.commandes;
+
+            if (filtreStatut !== 'toutes') {
+                commandesFiltrees = commandesFiltrees.filter(c => c.statut === filtreStatut);
+            }
+
+            if (recherche) {
+                commandesFiltrees = commandesFiltrees.filter(c => 
+                    c.clientNom.toLowerCase().includes(recherche) ||
+                    c.telephone.includes(recherche) ||
+                    c.adresse.toLowerCase().includes(recherche) ||
+                    c.code.toLowerCase().includes(recherche)
+                );
+            }
+
+            return commandesFiltrees.sort((a, b) => new Date(b.date) - new Date(a.date));
+        }
+
+        function rechercherCommande() {
+            actualiserListeCommandes();
+        }
+
+        // GESTION DES CLIENTS
+        function actualiserListeClients() {
+            const clients = filtrerClients();
+            const container = document.getElementById('liste-clients-admin');
+            
+            if (clients.length === 0) {
+                container.innerHTML = '<p class="message-vide">Aucun client trouvé</p>';
+                return;
+            }
+
+            container.innerHTML = clients.map(client => `
+                <div class="client-item" onclick="afficherDetailsClient(${client.id})">
+                    <div class="client-header">
+                        <span class="client-nom">${client.prenom} ${client.nom}</span>
+                        <span class="client-statut ${client.statut} ${client.suspendu ? 'suspendu' : ''} ${client.suspect ? 'suspect' : ''}">
+                            ${client.suspendu ? '🟡 Suspendu' : client.suspect ? '🚨 Suspect' : client.statut === 'actif' ? '🟢 Actif' : '🔴 Inactif'}
+                        </span>
+                    </div>
+                    <div class="client-info">
+                        <span class="client-telephone">📞 ${client.telephone}</span>
+                        <span class="client-email">📧 ${client.email}</span>
+                    </div>
+                    <div class="client-adresse">📍 ${client.quartier}, ${client.region}</div>
+                    <div class="client-date">📅 Inscrit le ${formatDate(client.dateInscription)}</div>
+                    ${client.suspect ? '<div class="client-suspicion">🚨 Compte suspect</div>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function filtrerClients() {
+            const filtre = document.getElementById('filtre-clients').value;
+            const recherche = document.getElementById('recherche-client').value.toLowerCase();
+            
+            let clientsFiltres = donneesAdmin.clients;
+
+            if (filtre !== 'tous') {
+                if (filtre === 'suspendu') {
+                    clientsFiltres = clientsFiltres.filter(c => c.suspendu);
+                } else if (filtre === 'suspect') {
+                    clientsFiltres = clientsFiltres.filter(c => c.suspect);
+                } else {
+                    clientsFiltres = clientsFiltres.filter(c => c.statut === filtre);
+                }
+            }
+
+            if (recherche) {
+                clientsFiltres = clientsFiltres.filter(c => 
+                    c.nom.toLowerCase().includes(recherche) ||
+                    c.prenom.toLowerCase().includes(recherche) ||
+                    c.telephone.includes(recherche) ||
+                    c.email.toLowerCase().includes(recherche) ||
+                    c.nina.includes(recherche)
+                );
+            }
+
+            return clientsFiltres.sort((a, b) => new Date(b.dateInscription) - new Date(a.dateInscription));
+        }
+
+        function rechercherClient() {
+            actualiserListeClients();
+        }
+
+        // GESTION AVANCÉE DES CLIENTS
+        function afficherDetailsClient(clientId) {
+            const client = donneesAdmin.clients.find(c => c.id === clientId);
+            if (!client) return;
+
+            etatAdmin.clientSelectionne = client;
+            
+            const commandesClient = donneesAdmin.commandes.filter(c => c.clientId === clientId);
+
+            const contenu = document.getElementById('contenu-client');
+            contenu.innerHTML = `
+                <div class="client-details">
+                    <div class="detail-section">
+                        <h3>👤 Informations personnelles</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label>Nom:</label>
+                                <span>${client.nom}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Prénom:</label>
+                                <span>${client.prenom}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Email:</label>
+                                <span>${client.email}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>NINA:</label>
+                                <span>${client.nina}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Téléphone:</label>
+                                <span>${client.telephone}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Adresse:</label>
+                                <span>${client.adresse}, ${client.quartier}, ${client.region}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Date d'inscription:</label>
+                                <span>${formatDate(client.dateInscription)}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Statut:</label>
+                                <span class="client-statut ${client.statut} ${client.suspendu ? 'suspendu' : ''}">
+                                    ${client.suspendu ? '🟡 Suspendu' : client.statut === 'actif' ? '🟢 Actif' : '🔴 Inactif'}
+                                </span>
+                            </div>
+                            ${client.suspect ? `
+                            <div class="detail-item">
+                                <label>Statut suspicion:</label>
+                                <span class="client-suspect">🚨 Compte suspect</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Raison suspicion:</label>
+                                <span>${client.raisonSuspicion || 'Non spécifiée'}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>📊 Historique d'achat</h3>
+                        <div class="stats-client">
+                            <div class="stat-client">
+                                <div class="stat-number">${commandesClient.length}</div>
+                                <div class="stat-label">Commandes totales</div>
+                            </div>
+                            <div class="stat-client">
+                                <div class="stat-number">${commandesClient.filter(c => c.statut === 'livree').length}</div>
+                                <div class="stat-label">Commandes livrées</div>
+                            </div>
+                            <div class="stat-client">
+                                <div class="stat-number">${commandesClient.filter(c => c.statut === 'en_attente').length}</div>
+                                <div class="stat-label">En attente</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('modal-client').classList.remove('cache');
+        }
+
+        function fermerModalClient() {
+            document.getElementById('modal-client').classList.add('cache');
+            etatAdmin.clientSelectionne = null;
+        }
+
+        // ACTIONS SUR CLIENTS
+        function activerClientModal() {
+            if (!etatAdmin.clientSelectionne) return;
+            gererClient('activer', etatAdmin.clientSelectionne.id);
+            fermerModalClient();
+        }
+
+        function suspendreClientModal() {
+            if (!etatAdmin.clientSelectionne) return;
+            const raison = prompt('Raison de la suspension:');
+            if (raison) {
+                suspendreClient(etatAdmin.clientSelectionne.id, raison);
+                fermerModalClient();
+            }
+        }
+
+        function desactiverClientModal() {
+            if (!etatAdmin.clientSelectionne) return;
+            gererClient('desactiver', etatAdmin.clientSelectionne.id);
+            fermerModalClient();
+        }
+
+        function supprimerClientModal() {
+            if (!etatAdmin.clientSelectionne) return;
+            gererClient('supprimer', etatAdmin.clientSelectionne.id);
+            fermerModalClient();
+        }
+
+        function signalerSuspicionModal() {
+            if (!etatAdmin.clientSelectionne) return;
+            const raison = prompt('Raison du soupçon:');
+            if (raison) {
+                signalerSuspicion(etatAdmin.clientSelectionne.id, raison);
+                fermerModalClient();
+            }
+        }
+
+        function gererClient(action, clientId) {
+            const clients = JSON.parse(localStorage.getItem('sugu_clients') || '[]');
+            const clientIndex = clients.findIndex(c => c.id === clientId);
+            
+            if (clientIndex === -1) return;
+
+            switch(action) {
+                case 'activer':
+                    clients[clientIndex].statut = 'actif';
+                    clients[clientIndex].suspendu = false;
+                    break;
+                case 'suspendre':
+                    clients[clientIndex].suspendu = true;
+                    clients[clientIndex].raisonSuspension = 'Suspension administrative';
+                    break;
+                case 'desactiver':
+                    clients[clientIndex].statut = 'inactif';
+                    break;
+                case 'supprimer':
+                    if (confirm('Êtes-vous sûr de vouloir supprimer définitivement ce client ?')) {
+                        clients.splice(clientIndex, 1);
+                    }
+                    break;
+            }
+
+            localStorage.setItem('sugu_clients', JSON.stringify(clients));
+            donneesAdmin.clients = clients;
+            actualiserListeClients();
+            afficherNotification(`Client ${action} avec succès`, 'success');
+        }
+
+        function suspendreClient(clientId, raison) {
+            const clients = JSON.parse(localStorage.getItem('sugu_clients') || '[]');
+            const clientIndex = clients.findIndex(c => c.id === clientId);
+            
+            if (clientIndex !== -1) {
+                clients[clientIndex].suspendu = true;
+                clients[clientIndex].raisonSuspension = raison;
+                localStorage.setItem('sugu_clients', JSON.stringify(clients));
+                donneesAdmin.clients = clients;
+                actualiserListeClients();
+                afficherNotification('Client suspendu avec succès', 'warning');
+                ajouterLogAdmin(`Suspension client: ${clients[clientIndex].prenom} ${clients[clientIndex].nom} - ${raison}`);
+            }
+        }
+
+        // GESTION DES SOUPÇONS
+        function afficherClientsSuspects() {
+            const clientsSuspects = donneesAdmin.clients.filter(c => c.suspect);
+            
+            if (clientsSuspects.length === 0) {
+                afficherNotification('Aucun client suspect trouvé', 'info');
+                return;
+            }
+
+            const modalContent = clientsSuspects.map(client => `
+                <div class="client-suspect-item">
+                    <strong>${client.prenom} ${client.nom}</strong>
+                    <p>📧 ${client.email} | 📞 ${client.telephone}</p>
+                    <p>🚨 ${client.raisonSuspicion || 'Raison non spécifiée'}</p>
+                    <p>📅 Signalé le: ${client.dateSuspicion ? formatDate(client.dateSuspicion) : 'Date inconnue'}</p>
+                    <div class="suspect-actions">
+                        <button onclick="leverSuspicion(${client.id}); fermerModal()" class="btn-action">✅ Lever le soupçon</button>
+                        <button onclick="afficherDetailsClient(${client.id}); fermerModal()" class="btn-action secondaire">👁️ Voir détails</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            ouvrirModal('Clients Suspects', modalContent);
+        }
+
+        function signalerSuspicion(clientId, raison) {
+            const clients = JSON.parse(localStorage.getItem('sugu_clients') || '[]');
+            const clientIndex = clients.findIndex(c => c.id === clientId);
+            
+            if (clientIndex !== -1) {
+                clients[clientIndex].suspect = true;
+                clients[clientIndex].raisonSuspicion = raison;
+                clients[clientIndex].dateSuspicion = new Date().toISOString();
+                
+                localStorage.setItem('sugu_clients', JSON.stringify(clients));
+                donneesAdmin.clients = clients;
+                
+                afficherNotification('Client signalé comme suspect', 'warning');
+                ajouterLogAdmin(`Suspicion signalée: ${clients[clientIndex].prenom} ${clients[clientIndex].nom} - ${raison}`);
+            }
+        }
+
+        function leverSuspicion(clientId) {
+            const clients = JSON.parse(localStorage.getItem('sugu_clients') || '[]');
+            const clientIndex = clients.findIndex(c => c.id === clientId);
+            
+            if (clientIndex !== -1) {
+                clients[clientIndex].suspect = false;
+                clients[clientIndex].raisonSuspicion = '';
+                clients[clientIndex].dateSuspicion = '';
+                localStorage.setItem('sugu_clients', JSON.stringify(clients));
+                donneesAdmin.clients = clients;
+                actualiserListeClients();
+                afficherNotification('Soupçon levé avec succès', 'success');
+            }
+        }
+
+        function genererRapportSuspicion() {
+            const clientsSuspects = donneesAdmin.clients.filter(c => c.suspect);
+            const clientsSuspendus = donneesAdmin.clients.filter(c => c.suspendu);
+            
+            const rapport = `
+                RAPPORT DE SÉCURITÉ - ${new Date().toLocaleDateString('fr-FR')}
+                
+                🔍 COMPTES SUSPECTS: ${clientsSuspects.length}
+                🟡 COMPTES SUSPENDUS: ${clientsSuspendus.length}
+                
+                DÉTAILS DES SUSPICIONS:
+                ${clientsSuspects.map(client => `
+                - ${client.prenom} ${client.nom}
+                  📞 ${client.telephone} | 📧 ${client.email}
+                  🚨 ${client.raisonSuspicion || 'Non spécifiée'}
+                  📅 ${client.dateSuspicion ? formatDate(client.dateSuspicion) : 'Date inconnue'}
+                `).join('')}
+            `;
+            
+            alert(rapport);
+        }
+
+        // ANALYTICS
+        function actualiserAnalytics() {
+            const commandesCeMois = donneesAdmin.commandes.filter(c => {
+                const dateCommande = new Date(c.date);
+                const maintenant = new Date();
+                return dateCommande.getMonth() === maintenant.getMonth() && 
+                       dateCommande.getFullYear() === maintenant.getFullYear();
+            }).length;
+
+            const commandesMoisPasse = donneesAdmin.commandes.filter(c => {
+                const dateCommande = new Date(c.date);
+                const maintenant = new Date();
+                const moisPasse = new Date(maintenant.getFullYear(), maintenant.getMonth() - 1);
+                return dateCommande.getMonth() === moisPasse.getMonth() && 
+                       dateCommande.getFullYear() === moisPasse.getFullYear();
+            }).length;
+
+            const evolution = commandesMoisPasse > 0 ? 
+                Math.round(((commandesCeMois - commandesMoisPasse) / commandesMoisPasse) * 100) : 0;
+
+            document.getElementById('stats-mois-courant').textContent = commandesCeMois;
+            document.getElementById('stats-mois-passe').textContent = commandesMoisPasse;
+            document.getElementById('stats-evolution').textContent = `${evolution > 0 ? '+' : ''}${evolution}%`;
+            document.getElementById('stats-evolution').style.color = evolution >= 0 ? '#27ae60' : '#e74c3c';
+
+            actualiserStatsRegions();
+            actualiserTopClients();
+            actualiserChiffreAffaires();
+        }
+
+        function actualiserStatsRegions() {
+            const regions = {};
+            donneesAdmin.commandes.forEach(commande => {
+                const region = commande.adresse.split(',')[1]?.trim() || 'Autre';
+                regions[region] = (regions[region] || 0) + 1;
+            });
+
+            const container = document.getElementById('liste-regions');
+            container.innerHTML = Object.entries(regions)
+                .map(([region, count]) => `
+                    <div class="stat-line">
+                        <span>${region}:</span>
+                        <strong>${count}</strong>
+                    </div>
+                `).join('');
+        }
+
+        function actualiserTopClients() {
+            const clientsAvecCommandes = donneesAdmin.clients.map(client => {
+                const commandesClient = donneesAdmin.commandes.filter(c => c.clientId === client.id);
+                return {
+                    ...client,
+                    totalCommandes: commandesClient.length
+                };
+            }).filter(client => client.totalCommandes > 0)
+              .sort((a, b) => b.totalCommandes - a.totalCommandes)
+              .slice(0, 5);
+
+            const container = document.getElementById('stats-top-clients');
+            container.innerHTML = clientsAvecCommandes.map((client, index) => `
+                <div class="stat-line">
+                    <span>${index + 1}. ${client.prenom} ${client.nom}:</span>
+                    <strong>${client.totalCommandes} commande(s)</strong>
+                </div>
+            `).join('');
+        }
+
+        function actualiserChiffreAffaires() {
+            // Simulation de chiffre d'affaires
+            const caMensuel = donneesAdmin.commandes.length * 5000;
+            const caHebdo = Math.round(caMensuel / 4);
+            const caJour = Math.round(caHebdo / 7);
+
+            document.getElementById('ca-mensuel').textContent = formatPrix(caMensuel) + ' FCFA';
+            document.getElementById('ca-hebdo').textContent = formatPrix(caHebdo) + ' FCFA';
+            document.getElementById('ca-jour').textContent = formatPrix(caJour) + ' FCFA';
+        }
+
+        // PARAMÈTRES
+        function actualiserParametres() {
+            document.getElementById('info-commandes-total').textContent = donneesAdmin.commandes.length;
+            document.getElementById('info-clients-total').textContent = donneesAdmin.clients.length;
+            document.getElementById('info-derniere-maj').textContent = new Date().toLocaleString('fr-FR');
+        }
+
+        // MODAL COMMANDE
+        function afficherDetailsCommande(commandeId) {
+            const commande = donneesAdmin.commandes.find(c => c.id === commandeId);
+            if (!commande) return;
+
+            etatAdmin.commandeSelectionnee = commande;
+
+            document.getElementById('modal-commande-id').textContent = commande.code;
+            
+            const contenu = document.getElementById('contenu-commande');
+            contenu.innerHTML = `
+                <div class="commande-details">
+                    <div class="detail-section">
+                        <h3>👤 Informations client</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label>Nom complet:</label>
+                                <span>${commande.clientNom}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Téléphone:</label>
+                                <span>${commande.telephone}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Adresse:</label>
+                                <span>${commande.adresse}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>📦 Détails de la commande</h3>
+                        <div class="commande-contenu-detail">
+                            ${commande.contenu}
+                        </div>
+                        ${commande.notes ? `
+                        <div class="commande-notes-detail">
+                            <strong>📝 Notes:</strong> ${commande.notes}
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>📊 Informations commande</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label>Référence:</label>
+                                <span>${commande.code}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Date:</label>
+                                <span>${formatDate(commande.date)}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Statut:</label>
+                                <span class="statut-badge ${commande.statut}">${getStatutText(commande.statut)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('modal-commande').classList.remove('cache');
+        }
+
+        function fermerModal() {
+            document.getElementById('modal-commande').classList.add('cache');
+            etatAdmin.commandeSelectionnee = null;
+        }
+
+        // ACTIONS SUR COMMANDE
+        function confirmerCommande() {
+            if (!etatAdmin.commandeSelectionnee) return;
+            
+            etatAdmin.commandeSelectionnee.statut = 'confirmee';
+            sauvegarderDonneesAdmin();
+            localStorage.setItem('sugu_commandes', JSON.stringify(donneesAdmin.commandes));
+            actualiserDonnees();
+            fermerModal();
+            afficherNotification('Commande confirmée avec succès', 'success');
+        }
+
+        function livrerCommande() {
+            if (!etatAdmin.commandeSelectionnee) return;
+            
+            etatAdmin.commandeSelectionnee.statut = 'livree';
+            sauvegarderDonneesAdmin();
+            localStorage.setItem('sugu_commandes', JSON.stringify(donneesAdmin.commandes));
+            actualiserDonnees();
+            fermerModal();
+            afficherNotification('Commande marquée comme livrée', 'success');
+        }
+
+        function rejeterCommande() {
+            if (!etatAdmin.commandeSelectionnee) return;
+            
+            if (confirm('Êtes-vous sûr de vouloir rejeter cette commande ?')) {
+                etatAdmin.commandeSelectionnee.statut = 'rejetee';
+                sauvegarderDonneesAdmin();
+                localStorage.setItem('sugu_commandes', JSON.stringify(donneesAdmin.commandes));
+                actualiserDonnees();
+                fermerModal();
+                afficherNotification('Commande rejetée', 'info');
+            }
+        }
+
+        function appelerClientModal() {
+            if (!etatAdmin.commandeSelectionnee) return;
+            
+            const telephone = etatAdmin.commandeSelectionnee.telephone;
+            if (confirm(`Appeler le client ${etatAdmin.commandeSelectionnee.clientNom} au ${telephone} ?`)) {
+                window.open(`tel:${telephone}`);
+                ajouterLogAdmin(`Appel client: ${etatAdmin.commandeSelectionnee.clientNom} - ${telephone}`);
+            }
+        }
+
+        // EXPORT ET SAUVEGARDE
+        function exporterDonnees() {
+            try {
+                const data = donneesAdmin.commandes.map(c => ({
+                    'Référence': c.code,
+                    'Client': c.clientNom,
+                    'Téléphone': c.telephone,
+                    'Adresse': c.adresse,
+                    'Commande': c.contenu,
+                    'Notes': c.notes || '',
+                    'Statut': getStatutText(c.statut),
+                    'Date': formatDate(c.date)
+                }));
+
+                let csv = 'Référence,Client,Téléphone,Adresse,Commande,Notes,Statut,Date\n';
+                data.forEach(row => {
+                    csv += `"${row.Référence}","${row.Client}","${row.Téléphone}","${row.Adresse}","${row.Commande}","${row.Notes}","${row.Statut}","${row.Date}"\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `sugu-telimani-commandes-${new Date().toISOString().split('T')[0]}.csv`;
+                link.click();
+                
+                afficherNotification('Export CSV réussi', 'success');
+            } catch (error) {
+                afficherNotification('Erreur lors de l\'export', 'error');
+                console.error('Export error:', error);
+            }
+        }
+
+        function exporterSauvegarde() {
+            const donneesSauvegarde = {
+                clients: donneesAdmin.clients,
+                commandes: donneesAdmin.commandes,
+                metadata: {
+                    dateSauvegarde: new Date().toISOString(),
+                    version: '1.0'
+                }
+            };
+
+            const dataStr = JSON.stringify(donneesSauvegarde, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `sugu-telimani-sauvegarde-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            afficherNotification('Sauvegarde exportée', 'success');
+        }
+
+        // MAINTENANCE
+        function viderDonneesTest() {
+            if (confirm('Êtes-vous sûr de vouloir supprimer toutes les données de test ? Cette action est irréversible.')) {
+                localStorage.removeItem('sugu_commandes');
+                localStorage.removeItem('sugu_commandes_admin');
+                donneesAdmin.commandes = [];
+                actualiserDonnees();
+                afficherNotification('Données de test supprimées', 'info');
+            }
+        }
+
+        function reinitialiserDonnees() {
+            if (confirm('ATTENTION ! Cette action va réinitialiser toutes les données. Continuer ?')) {
+                localStorage.clear();
+                donneesAdmin = {
+                    clients: [],
+                    commandes: []
+                };
+                actualiserDonnees();
+                afficherNotification('Données réinitialisées', 'info');
+            }
+        }
+
+        // EMAIL
+        function initialiserEmailJS() {
+            if (typeof emailjs !== 'undefined') {
+                emailjs.init(CONFIG_EMAIL.user_id)
+                    .then(function() {
+                        console.log('✅ EmailJS initialisé avec succès');
+                    })
+                    .catch(function(error) {
+                        console.error('❌ Erreur initialisation EmailJS:', error);
+                    });
+            }
+        }
+
+        function envoyerEmailNotification(commande) {
+            const templateParams = {
+                to_email: CONFIG_EMAIL.email_admin,
+                from_name: 'SUGU TELIMANI',
+                subject: `🎯 NOUVELLE COMMANDE #${commande.code} - SUGU TELIMANI`,
+                client_nom: commande.clientNom,
+                client_telephone: commande.telephone,
+                client_adresse: commande.adresse,
+                commande_contenu: commande.contenu,
+                commande_notes: commande.notes || 'Aucune note particulière',
+                commande_date: new Date(commande.date).toLocaleString('fr-FR'),
+                commande_code: commande.code
+            };
+
+            console.log('📧 Email de notification:', templateParams);
+
+            if (typeof emailjs !== 'undefined' && emailjs.send) {
+                emailjs.send(CONFIG_EMAIL.service_id, CONFIG_EMAIL.template_id, templateParams)
+                    .then(function(response) {
+                        console.log('✅ Email envoyé avec succès:', response);
+                    })
+                    .catch(function(error) {
+                        console.error('❌ Erreur envoi email:', error);
+                    });
+            }
+        }
+
+        function testerEmail() {
+            const commandeTest = {
+                code: 'TEST' + Date.now().toString().slice(-4),
+                clientNom: 'Client Test',
+                telephone: '76 00 00 00',
+                adresse: 'Adresse de test, Bamako',
+                contenu: 'Produit de test - 2kg de piments frais',
+                notes: 'Ceci est un test manuel d\'envoi d\'email',
+                date: new Date().toISOString()
+            };
+
+            envoyerEmailNotification(commandeTest);
+            afficherNotification('Email de test envoyé à ' + CONFIG_EMAIL.email_admin, 'success');
+        }
+
+        // LOGS D'ADMINISTRATION
+        function ajouterLogAdmin(action) {
+            const logs = JSON.parse(localStorage.getItem('admin_logs') || '[]');
+            logs.push({
+                action: action,
+                admin: 'Administrateur',
+                date: new Date().toISOString()
+            });
+            localStorage.setItem('admin_logs', JSON.stringify(logs));
+        }
+
+        // FONCTIONS UTILITAIRES
+        function getStatutText(statut) {
+            const statuts = {
+                'en_attente': '⏳ En attente',
+                'confirmee': '✅ Confirmée',
+                'livree': '🚚 Livrée',
+                'rejetee': '❌ Rejetée'
+            };
+            return statuts[statut] || statut;
+        }
+
+        function formatPrix(prix) {
+            return new Intl.NumberFormat('fr-FR').format(prix);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function ouvrirModal(titre, contenu) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>${titre}</h2>
+                        <button class="btn-close" onclick="this.closest('.modal').remove()">×</button>
+                    </div>
+                    <div class="modal-body">
+                        ${contenu}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function actualiserAffichageCommandes() {
+            if (document.getElementById('section-tableau-bord').classList.contains('section-active')) {
+                actualiserTableauBord();
+            }
+            if (document.getElementById('section-commandes').classList.contains('section-active')) {
+                actualiserListeCommandes();
+            }
+        }
+
+        // Vérifier la connexion au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            const adminToken = localStorage.getItem('adminToken');
+            if (adminToken === 'connecte') {
+                etatAdmin.utilisateurConnecte = true;
+                afficherPageAdmin();
+            }
+            
+            // Fermer les menus en cliquant ailleurs
+            document.addEventListener('click', function(event) {
+                const menu = document.getElementById('dropdownMenu');
+                const menuBtn = document.querySelector('.menu-btn');
+                
+                if (menu && menuBtn && !menu.contains(event.target) && !menuBtn.contains(event.target)) {
+                    fermerMenu();
+                }
+
+                // Fermer les modals
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    if (event.target === modal) {
+                        modal.classList.add('cache');
+                    }
+                });
+            });
+
+            // Gestion des touches Échap
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    fermerModal();
+                    fermerModalClient();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUGU TELIMANI - Paiement</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-red">
+    <div class="container">
+        <header class="payment-header">
+            <div class="header-brand">
+                <div class="logo">🌶️</div>
+                <div>
+                    <h1>SUGU TELIMANI</h1>
+                    <p>Finalisez votre commande</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="payment-container">
+            <!-- Étape 1: Récapitulatif -->
+            <div id="etape-recapitulatif" class="payment-etape active">
+                <div class="order-summary">
+                    <h2>📋 Récapitulatif de commande</h2>
+                    <div id="commande-details" class="commande-details-paiement">
+                        <!-- Détails de la commande -->
+                    </div>
+                    <div class="order-total">
+                        <strong>Total: <span id="total-commande">0</span> FCFA</strong>
+                    </div>
+                </div>
+
+                <div class="payment-actions">
+                    <button onclick="passerAuPaiement()" class="btn-submit">💳 Procéder au paiement</button>
+                    <button onclick="annulerCommande()" class="btn-action secondaire">❌ Annuler</button>
+                </div>
+            </div>
+
+            <!-- Étape 2: Choix du mode de paiement -->
+            <div id="etape-paiement" class="payment-etape">
+                <h2>💳 Choisissez votre mode de paiement</h2>
+                
+                <div class="payment-methods">
+                    <div class="payment-option" data-method="orange" onclick="selectionnerPaiement('orange')">
+                        <div class="payment-logo">🟠</div>
+                        <div class="payment-info">
+                            <h3>Orange Money</h3>
+                            <p>Paiement sécurisé via Orange Money</p>
+                            <div class="payment-fees">Frais: 100 FCFA</div>
+                        </div>
+                        <div class="payment-check">✓</div>
+                    </div>
+
+                    <div class="payment-option" data-method="moov" onclick="selectionnerPaiement('moov')">
+                        <div class="payment-logo">🔵</div>
+                        <div class="payment-info">
+                            <h3>Moov Money</h3>
+                            <p>Paiement sécurisé via Moov Money</p>
+                            <div class="payment-fees">Frais: 100 FCFA</div>
+                        </div>
+                        <div class="payment-check">✓</div>
+                    </div>
+
+                    <div class="payment-option" data-method="wave" onclick="selectionnerPaiement('wave')">
+                        <div class="payment-logo">🌊</div>
+                        <div class="payment-info">
+                            <h3>Wave</h3>
+                            <p>Paiement sécurisé via Wave</p>
+                            <div class="payment-fees">Frais: 0 FCFA</div>
+                        </div>
+                        <div class="payment-check">✓</div>
+                    </div>
+                </div>
+
+                <div class="payment-actions">
+                    <button onclick="passerAuFormulaire()" class="btn-submit" id="btn-continuer-paiement" disabled>
+                        Continuer
+                    </button>
+                    <button onclick="retourRecapitulatif()" class="btn-action secondaire">⬅️ Retour</button>
+                </div>
+            </div>
+
+            <!-- Étape 3: Formulaire de paiement -->
+            <div id="etape-formulaire" class="payment-etape">
+                <h2 id="payment-method-name">🔒 Paiement sécurisé</h2>
+                
+                <form id="form-paiement" onsubmit="traiterPaiement(event)">
+                    <div class="form-group">
+                        <label for="phone">Numéro de téléphone *</label>
+                        <input type="tel" id="phone" name="phone" pattern="[0-9]{8}" placeholder="Ex: 76123456" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="montant">Montant à payer *</label>
+                        <div class="montant-input">
+                            <input type="number" id="montant" name="montant" readonly>
+                            <span class="devise">FCFA</span>
+                        </div>
+                    </div>
+
+                    <div class="payment-instructions">
+                        <h4>📋 Instructions de paiement:</h4>
+                        <div id="instructions-paiement">
+                            <!-- Instructions dynamiques -->
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="code">Code de confirmation *</label>
+                        <input type="text" id="code" name="code" placeholder="Entrez le code reçu par SMS" required>
+                        <small>Un code de confirmation vous sera envoyé par SMS</small>
+                    </div>
+
+                    <div class="payment-actions">
+                        <button type="submit" class="btn-submit">✅ Confirmer le paiement</button>
+                        <button type="button" onclick="retourChoixPaiement()" class="btn-action secondaire">⬅️ Retour</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Étape 4: Confirmation -->
+            <div id="etape-confirmation" class="payment-etape">
+                <div class="payment-success">
+                    <div class="success-icon">✅</div>
+                    <h2>Paiement réussi!</h2>
+                    <p>Votre commande a été confirmée et sera traitée rapidement.</p>
+                    
+                    <div class="payment-details">
+                        <div class="detail-item">
+                            <span>Référence commande:</span>
+                            <strong id="confirmation-reference"></strong>
+                        </div>
+                        <div class="detail-item">
+                            <span>Montant payé:</span>
+                            <strong id="confirmation-montant"></strong>
+                        </div>
+                        <div class="detail-item">
+                            <span>Méthode:</span>
+                            <strong id="confirmation-methode"></strong>
+                        </div>
+                        <div class="detail-item">
+                            <span>Date:</span>
+                            <strong id="confirmation-date"></strong>
+                        </div>
+                    </div>
+
+                    <div class="success-actions">
+                        <button onclick="retourAccueil()" class="btn-submit">🏠 Retour à l'accueil</button>
+                        <button onclick="suivreCommande()" class="btn-action secondaire">📦 Suivre ma commande</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="payment-footer">
+            <div class="security-badge">
+                <div class="lock-icon">🔒</div>
+                <span>Paiement 100% sécurisé</span>
+            </div>
+            <p>Vos données sont protégées et cryptées</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let commandeActuelle = null;
+        let methodePaiement = null;
+        let montantTotal = 0;
+
+        // Données de simulation
+        const fraisPaiement = {
+            'orange': 100,
+            'moov': 100,
+            'wave': 0
+        };
+
+        const instructionsPaiement = {
+            'orange': `
+                <ol>
+                    <li>Composez <strong>#144#</strong> sur votre téléphone</li>
+                    <li>Sélectionnez <strong>"Paiement de marchandises"</strong></li>
+                    <li>Entrez le code marchand: <strong>888888</strong></li>
+                    <li>Entrez le montant: <strong><span id="montant-orange">0</span> FCFA</strong></li>
+                    <li>Confirmez avec votre code secret</li>
+                    <li>Entrez le code reçu dans le formulaire</li>
+                </ol>
+            `,
+            'moov': `
+                <ol>
+                    <li>Composez <strong>#155#</strong> sur votre téléphone</li>
+                    <li>Sélectionnez <strong>"Paiement de services"</strong></li>
+                    <li>Entrez le code marchand: <strong>777777</strong></li>
+                    <li>Entrez le montant: <strong><span id="montant-moov">0</span> FCFA</strong></li>
+                    <li>Confirmez avec votre code secret</li>
+                    <li>Entrez le code reçu dans le formulaire</li>
+                </ol>
+            `,
+            'wave': `
+                <ol>
+                    <li>Ouvrez l'application <strong>Wave</strong></li>
+                    <li>Scannez le QR code ou entrez le numéro: <strong>+223 XX XX XX XX</strong></li>
+                    <li>Entrez le montant: <strong><span id="montant-wave">0</span> FCFA</strong></li>
+                    <li>Confirmez la transaction</li>
+                    <li>Entrez le code de confirmation reçu</li>
+                </ol>
+            `
+        };
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            chargerCommande();
+        });
+
+        function chargerCommande() {
+            // Récupérer la commande depuis le localStorage ou l'URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const commandeId = urlParams.get('commande') || localStorage.getItem('commande_en_cours');
+            
+            if (commandeId) {
+                const commandes = JSON.parse(localStorage.getItem('sugu_commandes') || '[]');
+                commandeActuelle = commandes.find(c => c.id == commandeId);
+                
+                if (commandeActuelle) {
+                    afficherRecapitulatif();
+                } else {
+                    afficherErreur('Commande non trouvée');
+                }
+            } else {
+                afficherErreur('Aucune commande à payer');
+            }
+        }
+
+        function afficherRecapitulatif() {
+            if (!commandeActuelle) return;
+
+            // Calcul du montant (simulation)
+            montantTotal = calculerMontantCommande(commandeActuelle);
+            
+            document.getElementById('commande-details').innerHTML = `
+                <div class="detail-item">
+                    <span>Référence:</span>
+                    <strong>${commandeActuelle.code}</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Date:</span>
+                    <span>${commandeActuelle.date}</span>
+                </div>
+                <div class="detail-item">
+                    <span>Contenu:</span>
+                    <div class="commande-contenu">${commandeActuelle.contenu}</div>
+                </div>
+                ${commandeActuelle.notes ? `
+                <div class="detail-item">
+                    <span>Notes:</span>
+                    <span>${commandeActuelle.notes}</span>
+                </div>
+                ` : ''}
+            `;
+
+            document.getElementById('total-commande').textContent = formatPrix(montantTotal);
+        }
+
+        function calculerMontantCommande(commande) {
+            // Simulation de calcul de prix
+            // En production, il faudrait un système de tarification réel
+            const basePrice = 5000; // Prix de base
+            const items = commande.contenu.split(',').length;
+            return basePrice * items;
+        }
+
+        function passerAuPaiement() {
+            document.getElementById('etape-recapitulatif').classList.remove('active');
+            document.getElementById('etape-paiement').classList.add('active');
+        }
+
+        function retourRecapitulatif() {
+            document.getElementById('etape-paiement').classList.remove('active');
+            document.getElementById('etape-recapitulatif').classList.add('active');
+        }
+
+        function selectionnerPaiement(methode) {
+            methodePaiement = methode;
+            
+            // Mettre à jour l'affichage
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-method="${methode}"]`).classList.add('selected');
+            
+            // Activer le bouton continuer
+            document.getElementById('btn-continuer-paiement').disabled = false;
+        }
+
+        function passerAuFormulaire() {
+            if (!methodePaiement) {
+                afficherNotification('Veuillez sélectionner un mode de paiement', 'error');
+                return;
+            }
+
+            document.getElementById('etape-paiement').classList.remove('active');
+            document.getElementById('etape-formulaire').classList.add('active');
+
+            // Mettre à jour l'interface
+            const nomsMethodes = {
+                'orange': 'Orange Money',
+                'moov': 'Moov Money',
+                'wave': 'Wave'
+            };
+
+            document.getElementById('payment-method-name').textContent = 
+                `🔒 Paiement ${nomsMethodes[methodePaiement]}`;
+
+            // Calculer le montant total avec frais
+            const montantAvecFrais = montantTotal + fraisPaiement[methodePaiement];
+            document.getElementById('montant').value = montantAvecFrais;
+
+            // Afficher les instructions
+            document.getElementById('instructions-paiement').innerHTML = 
+                instructionsPaiement[methodePaiement];
+
+            // Mettre à jour les montants dans les instructions
+            document.getElementById('montant-orange').textContent = formatPrix(montantAvecFrais);
+            document.getElementById('montant-moov').textContent = formatPrix(montantAvecFrais);
+            document.getElementById('montant-wave').textContent = formatPrix(montantAvecFrais);
+        }
+
+        function retourChoixPaiement() {
+            document.getElementById('etape-formulaire').classList.remove('active');
+            document.getElementById('etape-paiement').classList.add('active');
+        }
+
+        function traiterPaiement(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const donnees = Object.fromEntries(formData);
+
+            // Validation
+            if (!donnees.phone || !donnees.code) {
+                afficherNotification('Veuillez remplir tous les champs', 'error');
+                return;
+            }
+
+            // Simulation de traitement de paiement
+            afficherNotification('Traitement du paiement en cours...', 'info');
+
+            setTimeout(() => {
+                // Simuler un paiement réussi
+                finaliserPaiement(donnees);
+            }, 2000);
+        }
+
+        function finaliserPaiement(donnees) {
+            // Mettre à jour le statut de la commande
+            const commandes = JSON.parse(localStorage.getItem('sugu_commandes') || '[]');
+            const commandeIndex = commandes.findIndex(c => c.id === commandeActuelle.id);
+            
+            if (commandeIndex !== -1) {
+                commandes[commandeIndex].statut = 'confirmee';
+                commandes[commandeIndex].paiement = {
+                    methode: methodePaiement,
+                    montant: parseInt(donnees.montant),
+                    telephone: donnees.phone,
+                    date: new Date().toISOString(),
+                    statut: 'paye'
+                };
+                
+                localStorage.setItem('sugu_commandes', JSON.stringify(commandes));
+            }
+
+            // Afficher la confirmation
+            document.getElementById('etape-formulaire').classList.remove('active');
+            document.getElementById('etape-confirmation').classList.add('active');
+
+            // Remplir les détails de confirmation
+            const nomsMethodes = {
+                'orange': 'Orange Money',
+                'moov': 'Moov Money',
+                'wave': 'Wave'
+            };
+
+            document.getElementById('confirmation-reference').textContent = commandeActuelle.code;
+            document.getElementById('confirmation-montant').textContent = formatPrix(parseInt(donnees.montant)) + ' FCFA';
+            document.getElementById('confirmation-methode').textContent = nomsMethodes[methodePaiement];
+            document.getElementById('confirmation-date').textContent = new Date().toLocaleString('fr-FR');
+
+            // Nettoyer
+            localStorage.removeItem('commande_en_cours');
+        }
+
+        function annulerCommande() {
+            if (confirm('Êtes-vous sûr de vouloir annuler cette commande ?')) {
+                localStorage.removeItem('commande_en_cours');
+                window.location.href = 'client.html';
+            }
+        }
+
+        function retourAccueil() {
+            window.location.href = 'client.html';
+        }
+
+        function suivreCommande() {
+            window.location.href = 'client.html#section-commandes';
+        }
+
+        function afficherErreur(message) {
+            document.querySelector('.payment-container').innerHTML = `
+                <div class="error-payment">
+                    <div class="error-icon">❌</div>
+                    <h2>Erreur</h2>
+                    <p>${message}</p>
+                    <button onclick="window.location.href='client.html'" class="btn-submit">
+                        Retour à l'accueil
+                    </button>
+                </div>
+            `;
+        }
+
+        function formatPrix(prix) {
+            return new Intl.NumberFormat('fr-FR').format(prix);
+        }
+
+        // Fonction de notification
+        function afficherNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                color: white;
+                z-index: 10000;
+                font-weight: 500;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                animation: slideInRight 0.3s ease;
+            `;
+
+            const colors = {
+                success: '#27ae60',
+                error: '#e74c3c',
+                info: '#3498db'
+            };
+
+            notification.style.background = colors[type] || colors.info;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
